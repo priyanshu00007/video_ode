@@ -3,9 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VividPlayer Pro - Ultimate Video Studio</title>
+    <title>VividPlayer Pro - Ultimate Video Studio & Notebook</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
     <!-- FontAwesome Icons for modern Player UI -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
@@ -15,23 +33,37 @@
             width: 6px;
             height: 6px;
         }
-        ::-webkit-scrollbar-track {
-            background: #0f172a;
+        .dark ::-webkit-scrollbar-track {
+            background: #090d16;
         }
-        ::-webkit-scrollbar-thumb {
-            background: #3b82f6;
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #1e293b;
             border-radius: 3px;
         }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #1d4ed8;
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
         }
-        /* Custom Range Slider styling for polished look */
+        .dark ::-webkit-scrollbar-thumb:hover {
+            background: #3b82f6;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Range Slider styling */
         input[type="range"] {
             -webkit-appearance: none;
             appearance: none;
-            background: #334155;
+            background: #475569;
             border-radius: 9999px;
             cursor: pointer;
+        }
+        .dark input[type="range"] {
+            background: #334155;
         }
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
@@ -46,6 +78,7 @@
             transform: scale(1.3);
             background: #60a5fa;
         }
+
         /* Video aspect styles */
         .aspect-16-9 { aspect-ratio: 16/9; object-fit: contain; }
         .aspect-4-3 { aspect-ratio: 4/3; object-fit: contain; }
@@ -54,7 +87,7 @@
         .aspect-zoom { aspect-ratio: unset; object-fit: cover; width: 100%; height: 100%; }
         .aspect-fit { aspect-ratio: unset; object-fit: contain; width: 100%; height: 100%; }
 
-        /* Smooth double tap ripple frames */
+        /* Double-tap ripple indicators */
         @keyframes ripple-left {
             0% { transform: scale(0.8) translateX(20px); opacity: 0; }
             50% { opacity: 0.45; }
@@ -93,37 +126,70 @@
             left: -10%;
             width: 120%;
             height: 120%;
-            filter: blur(80px) opacity(0.55);
+            filter: blur(80px) opacity(0.4);
             z-index: -1;
             pointer-events: none;
             transition: opacity 0.5s ease;
         }
+
+        /* Timeline Pins Container */
+        #timeline-markers-bar {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 8px;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+        .timeline-pin {
+            pointer-events: auto;
+            transform: translate(-50%, -50%);
+            transition: transform 0.15s ease-out;
+        }
+        .timeline-pin:hover {
+            transform: translate(-50%, -50%) scale(1.5);
+            z-index: 50;
+        }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-blue-600 selection:text-white relative overflow-x-hidden">
+<body class="bg-slate-50 text-slate-950 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col font-sans selection:bg-blue-600 selection:text-white relative overflow-x-hidden transition-colors duration-300">
 
     <!-- Header Navigation Bar -->
-    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50 px-4 py-3">
+    <header class="border-b border-slate-200 bg-white/90 dark:border-slate-800 dark:bg-slate-900/80 backdrop-blur sticky top-0 z-50 px-4 py-3">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-3">
                 <div class="p-2 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-xl shadow-lg shadow-blue-500/20">
                     <i class="fa-solid fa-wand-magic-sparkles text-xl text-white"></i>
                 </div>
                 <div>
-                    <h1 class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-blue-400 to-indigo-300 bg-clip-text text-transparent">VIVIDPLAYER PRO</h1>
-                    <p class="text-xs text-slate-400 font-medium">Supreme Web Cinematic Studio & Audio Booster</p>
+                    <h1 class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-blue-600 to-indigo-500 dark:from-blue-400 dark:to-indigo-300 bg-clip-text text-transparent">VIVIDPLAYER PRO</h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Professional Cinema Interface & "Temporal Notes Studio"</p>
                 </div>
             </div>
             
-            <div class="flex items-center gap-3">
+            <div class="flex items-center flex-wrap gap-2.5">
+                <!-- Theme Toggle Button -->
+                <button id="theme-toggle-btn" class="p-2.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 transition flex items-center gap-1.5 border border-slate-300 dark:border-slate-700" title="Switch Theme Mode (Light / Dark)">
+                    <i class="fa-solid fa-sun text-amber-500 dark:hidden"></i>
+                    <i class="fa-solid fa-moon text-blue-400 hidden dark:inline"></i>
+                    <span class="hidden md:inline">Mode</span>
+                </button>
+
                 <!-- Ambilight Toggle Switch in Header -->
-                <button id="toggle-ambilight-btn" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs font-semibold text-slate-300 flex items-center gap-1.5 transition border border-slate-700" title="Toggle real-time screen-sync ambient glow">
-                    <i class="fa-solid fa-lightbulb text-amber-400"></i>
-                    <span>Ambient Glow: <span id="ambilight-status-label" class="text-emerald-400">ON</span></span>
+                <button id="toggle-ambilight-btn" class="px-3 py-2.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 transition border border-slate-300 dark:border-slate-700" title="Toggle screen-sync ambient background glow">
+                    <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                    <span>Ambient: <span id="ambilight-status-label" class="text-emerald-600 dark:text-emerald-400">ON</span></span>
+                </button>
+
+                <!-- Theater Mode Global Layout Toggle -->
+                <button id="toggle-theater-btn" class="px-3 py-2.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 transition border border-slate-300 dark:border-slate-700" title="Toggle horizontal wide theater workflow layout">
+                    <i class="fa-solid fa-rectangle-ad text-indigo-500"></i>
+                    <span>Theater</span>
                 </button>
 
                 <!-- Main Upload Button -->
-                <label for="video-file-input" class="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white rounded-lg font-semibold text-sm cursor-pointer transition shadow-lg shadow-blue-600/20">
+                <label for="video-file-input" class="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white rounded-xl font-semibold text-xs cursor-pointer transition shadow-lg shadow-blue-600/20">
                     <i class="fa-solid fa-cloud-arrow-up"></i>
                     <span>Upload Video</span>
                 </label>
@@ -133,13 +199,13 @@
     </header>
 
     <!-- Main Workspace Container -->
-    <main class="flex-grow max-w-7xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-6 relative z-10">
+    <main id="workspace-grid" class="flex-grow max-w-7xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-6 relative z-10 transition-all duration-300">
         
         <!-- Left Side: Custom Video Player & Direct Controls (8 Columns) -->
-        <div class="lg:col-span-8 flex flex-col gap-4">
+        <div id="player-container-block" class="lg:col-span-8 flex flex-col gap-4 transition-all duration-300">
             
             <!-- Video Stage Area with Ambient Glow Backend Canvas -->
-            <div class="relative bg-black rounded-2xl overflow-visible shadow-2xl group border border-slate-800 select-none" id="video-stage">
+            <div class="relative bg-black rounded-2xl overflow-visible shadow-2xl group border border-slate-200 dark:border-slate-800 select-none" id="video-stage">
                 
                 <!-- Hidden Canvas capturing video frames to generate dynamic background glow colors -->
                 <canvas id="ambilight-backdrop" class="rounded-2xl"></canvas>
@@ -171,23 +237,23 @@
                         Your browser does not support the video tag.
                     </video>
                     
-                    <!-- YouTube Player Frame Wrapper (Loaded dynamically using Iframe API) -->
+                    <!-- YouTube Player Frame Wrapper -->
                     <div id="youtube-player" class="absolute inset-0 w-full h-full hidden bg-black"></div>
                 </div>
 
                 <!-- Real-Time "Stats for Nerds" Diagnostics Console Panel -->
-                <div id="nerd-stats-panel" class="absolute top-4 left-4 bg-slate-950/90 border border-slate-700/80 rounded-xl p-3 text-[10px] font-mono text-cyan-400 z-30 max-w-[240px] pointer-events-none hidden shadow-2xl backdrop-blur-md">
-                    <div class="border-b border-slate-800 pb-1.5 mb-1.5 flex justify-between items-center text-[11px] text-white font-bold">
-                        <span><i class="fa-solid fa-circle-info text-blue-400"></i> DIAGNOSTICS</span>
-                        <span class="text-[9px] bg-red-600/20 px-1 py-0.5 rounded text-red-400">LIVE</span>
+                <div id="nerd-stats-panel" class="absolute top-4 left-4 bg-white/95 dark:bg-slate-950/90 border border-slate-300 dark:border-slate-700/80 rounded-xl p-3 text-[10px] font-mono text-cyan-600 dark:text-cyan-400 z-30 max-w-[240px] pointer-events-none hidden shadow-2xl backdrop-blur-md">
+                    <div class="border-b border-slate-200 dark:border-slate-800 pb-1.5 mb-1.5 flex justify-between items-center text-[11px] text-slate-800 dark:text-white font-bold">
+                        <span><i class="fa-solid fa-circle-info text-blue-500"></i> DIAGNOSTICS</span>
+                        <span class="text-[9px] bg-red-600/20 px-1 py-0.5 rounded text-red-500">LIVE</span>
                     </div>
-                    <div class="flex flex-col gap-1 text-slate-300">
-                        <div class="flex justify-between"><span>Source Engine:</span><span id="nerd-engine" class="text-cyan-300">HTML5</span></div>
-                        <div class="flex justify-between"><span>Source Res:</span><span id="nerd-res" class="text-cyan-300">0 x 0</span></div>
-                        <div class="flex justify-between"><span>Buffered:</span><span id="nerd-buffer" class="text-cyan-300">0s</span></div>
-                        <div class="flex justify-between"><span>Speed multiplier:</span><span id="nerd-speed" class="text-cyan-300">1.0x</span></div>
-                        <div class="flex justify-between"><span>Boost volume:</span><span id="nerd-boost" class="text-cyan-300">100%</span></div>
-                        <div class="flex justify-between"><span>Active filters:</span><span id="nerd-filters" class="text-cyan-300 truncate max-w-[120px]">None</span></div>
+                    <div class="flex flex-col gap-1 text-slate-700 dark:text-slate-300">
+                        <div class="flex justify-between"><span>Source Engine:</span><span id="nerd-engine" class="text-cyan-600 dark:text-cyan-300">HTML5</span></div>
+                        <div class="flex justify-between"><span>Source Res:</span><span id="nerd-res" class="text-cyan-600 dark:text-cyan-300">0 x 0</span></div>
+                        <div class="flex justify-between"><span>Buffered:</span><span id="nerd-buffer" class="text-cyan-600 dark:text-cyan-300">0s</span></div>
+                        <div class="flex justify-between"><span>Speed multiplier:</span><span id="nerd-speed" class="text-cyan-600 dark:text-cyan-300">1.0x</span></div>
+                        <div class="flex justify-between"><span>Boost volume:</span><span id="nerd-boost" class="text-cyan-600 dark:text-cyan-300">100%</span></div>
+                        <div class="flex justify-between"><span>Active filters:</span><span id="nerd-filters" class="text-cyan-600 dark:text-cyan-300 truncate max-w-[120px]">None</span></div>
                     </div>
                 </div>
 
@@ -199,16 +265,21 @@
                 </div>
 
                 <!-- Custom Elegant Video Controls Overlay -->
-                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-slate-950 via-slate-900/95 to-transparent pt-12 p-4 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-300 z-30" id="custom-controls-container">
+                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black via-black/90 to-transparent pt-12 p-4 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-300 z-30" id="custom-controls-container">
                     
                     <!-- Progress / Seekbar & Time Stamp Overlay on hover -->
                     <div class="relative group/progress mb-4">
-                        <div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-900 border border-slate-700 px-2 py-1 rounded text-[11px] font-mono text-blue-400 opacity-0 group-hover/progress:opacity-100 transition pointer-events-none shadow-md" id="progress-tooltip">
+                        <div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-900 border border-slate-700 px-2 py-1 rounded text-[11px] font-mono text-blue-400 opacity-0 group-hover/progress:opacity-100 transition pointer-events-none shadow-md z-40" id="progress-tooltip">
                             0:00
                         </div>
-                        <input type="range" id="seek-slider" min="0" max="100" value="0" step="0.05" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-500">
-                        <!-- Buffering Track visual overlay -->
-                        <div class="absolute top-1/2 left-0 h-1 bg-blue-500/30 rounded-full -translate-y-1/2 pointer-events-none transition-all duration-100" id="buffered-bar" style="width: 0%"></div>
+                        <div class="relative w-full h-2 flex items-center">
+                            <input type="range" id="seek-slider" min="0" max="100" value="0" step="0.05" class="w-full h-1 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-500 relative z-10">
+                            <!-- Buffering Track visual overlay -->
+                            <div class="absolute top-1/2 left-0 h-1 bg-blue-500/30 rounded-full -translate-y-1/2 pointer-events-none transition-all duration-100 z-0" id="buffered-bar" style="width: 0%"></div>
+                            
+                            <!-- Dynamic Colored Timeline Markers Overlay (Pins appear on/behind seekbar) -->
+                            <div id="timeline-markers-bar" class="absolute left-0 right-0 top-1/2 h-1 z-20"></div>
+                        </div>
                     </div>
 
                     <!-- Button Grid & Settings Row -->
@@ -251,7 +322,12 @@
 
                         <!-- Right Control Buttons & Advanced Adjusters -->
                         <div class="flex items-center gap-2.5">
-                            
+                            <!-- Smart Timestamp Quick Note Trigger -->
+                            <button id="quick-note-trigger-btn" class="p-2.5 bg-blue-600 hover:bg-blue-500 rounded-lg text-white font-bold text-xs flex items-center gap-1.5 transition" title="Add instant Timestamp Note (HotKey: N)">
+                                <i class="fa-solid fa-plus-square text-sm"></i>
+                                <span>Note</span>
+                            </button>
+
                             <!-- Stats for Nerds Display Toggle -->
                             <button id="toggle-nerd-stats-btn" class="p-2 hover:bg-slate-800 rounded-lg transition text-slate-400 hover:text-cyan-400" title="Toggle Stats for Nerds Console">
                                 <i class="fa-solid fa-circle-nodes"></i>
@@ -262,7 +338,6 @@
                                 <button id="mute-btn" class="p-1 hover:text-blue-400 transition" title="Mute/Unmute (M)">
                                     <i class="fa-solid fa-volume-high"></i>
                                 </button>
-                                <!-- Multiplier Level display -->
                                 <span class="text-[10px] font-bold text-emerald-400" id="amp-pill">100%</span>
                                 <input type="range" id="volume-slider" min="0" max="4" step="0.05" value="1" class="w-16 h-1 bg-slate-700 accent-blue-500" title="Volume Slider (Supports up to 400% Super-Boost!)">
                             </div>
@@ -291,53 +366,53 @@
                 </div>
 
                 <!-- Initial State Upload Request Cover -->
-                <div id="upload-overlay-cover" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/95 z-40 p-6 text-center border-2 border-dashed border-slate-800 rounded-2xl transition-all duration-300">
-                    <div class="w-20 h-20 bg-slate-900 rounded-full flex items-center justify-center mb-4 border border-slate-800 shadow-inner">
+                <div id="upload-overlay-cover" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-950/95 z-40 p-6 text-center border-2 border-dashed border-slate-300 dark:border-slate-800 rounded-2xl transition-all duration-300">
+                    <div class="w-20 h-20 bg-slate-200 dark:bg-slate-900 rounded-full flex items-center justify-center mb-4 border border-slate-300 dark:border-slate-800 shadow-inner">
                         <i class="fa-solid fa-film text-3xl text-blue-500 animate-pulse"></i>
                     </div>
-                    <h3 class="text-xl font-bold text-white mb-2">No Active Stream</h3>
-                    <p class="text-sm text-slate-400 max-w-sm mb-6">Upload your own video file locally or enter a YouTube URL in the upload tray to launch our advanced high resolution cinematic pipeline.</p>
+                    <h3 class="text-xl font-bold text-slate-800 dark:text-white mb-2">No Active Stream</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm mb-6">Upload your own video file locally or enter a YouTube URL in the upload tray to launch our advanced high resolution cinematic pipeline.</p>
                     <div class="flex flex-col sm:flex-row gap-3">
-                        <button onclick="document.getElementById('video-file-input').click()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 rounded-lg text-sm font-bold shadow-lg shadow-blue-500/20 transition-all flex items-center justify-center gap-2">
+                        <button onclick="document.getElementById('video-file-input').click()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-sm font-bold shadow-lg shadow-blue-500/20 transition-all flex items-center justify-center gap-2">
                             <i class="fa-solid fa-plus"></i> Upload Local File
                         </button>
                     </div>
-                    <div class="text-[11px] text-slate-500 mt-6 font-mono">Secure streaming. YouTube links played cleanly without external redirect trackers</div>
+                    <div class="text-[11px] text-slate-400 dark:text-slate-500 mt-6 font-mono">Secure streaming. Full Temporal Notebook Studio tracking enabled below</div>
                 </div>
 
                 <!-- Custom Live Watermark annotation/subtitles element -->
-                <div id="live-subtitle-overlay" class="absolute bottom-20 left-1/2 -translate-x-1/2 text-center bg-black/80 px-4 py-1.5 rounded-lg text-sm md:text-base font-semibold text-amber-300 border border-slate-800 max-w-xl pointer-events-none transition duration-150 z-20 hidden">
-                    Live Annotation Active
+                <div id="live-subtitle-overlay" class="absolute bottom-20 left-1/2 -translate-x-1/2 text-center bg-black/80 px-4 py-1.5 rounded-lg text-sm md:text-base font-semibold text-amber-350 border border-slate-800 max-w-xl pointer-events-none transition duration-150 z-20 hidden">
+                    Live Note Active
                 </div>
             </div>
 
             <!-- Instant Actions Tray under the Video Player -->
-            <div class="bg-slate-900 rounded-xl p-4 border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-xl p-4 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4 transition-colors">
                 <div class="flex items-center gap-3">
-                    <div class="text-xs bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 font-bold px-2 py-1 rounded">
+                    <div class="text-xs bg-indigo-100 dark:bg-indigo-600/20 text-indigo-700 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-500/30 font-bold px-2 py-1 rounded">
                         Active Stream Info
                     </div>
-                    <span id="current-video-title" class="text-sm font-semibold text-slate-200 truncate max-w-xs md:max-w-md">No file uploaded</span>
+                    <span id="current-video-title" class="text-sm font-semibold text-slate-800 dark:text-slate-200 truncate max-w-xs md:max-w-md">No file uploaded</span>
                 </div>
                 <div class="flex items-center gap-2">
-                    <span class="text-xs text-slate-400">Audio Boost Status:</span>
-                    <span id="audio-boost-indicator" class="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">Normal Level (1x)</span>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">Audio Boost Status:</span>
+                    <span id="audio-boost-indicator" class="text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">Normal Level (1x)</span>
                 </div>
             </div>
 
             <!-- Advanced Control Panel (Tab-Based settings) -->
-            <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden flex flex-col">
-                <div class="flex border-b border-slate-800 bg-slate-950/50 overflow-x-auto">
-                    <button class="px-5 py-3 text-sm font-bold text-blue-400 border-b-2 border-blue-500 whitespace-nowrap transition-colors" onclick="switchControlTab(event, 'video-effects-tab')">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col transition-colors">
+                <div class="flex border-b border-slate-200 dark:border-slate-800 bg-slate-100/50 dark:bg-slate-950/50 overflow-x-auto">
+                    <button class="px-5 py-3 text-sm font-bold text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-500 whitespace-nowrap transition-colors" onclick="switchControlTab(event, 'temporal-notes-tab')">
+                        <i class="fa-solid fa-book-open mr-1.5"></i> Temporal Notes Studio
+                    </button>
+                    <button class="px-5 py-3 text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap transition-colors" onclick="switchControlTab(event, 'video-effects-tab')">
                         <i class="fa-solid fa-sliders mr-1.5"></i> Filters & AI Upscale
                     </button>
-                    <button class="px-5 py-3 text-sm font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap transition-colors" onclick="switchControlTab(event, 'audio-equalizer-tab')">
+                    <button class="px-5 py-3 text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap transition-colors" onclick="switchControlTab(event, 'audio-equalizer-tab')">
                         <i class="fa-solid fa-music mr-1.5"></i> Audio Visualizer & EQ
                     </button>
-                    <button class="px-5 py-3 text-sm font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap transition-colors" onclick="switchControlTab(event, 'annotations-tab')">
-                        <i class="fa-solid fa-closed-captioning mr-1.5"></i> Subtitle Studio
-                    </button>
-                    <button class="px-5 py-3 text-sm font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap transition-colors" onclick="switchControlTab(event, 'ab-looping-tab')">
+                    <button class="px-5 py-3 text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap transition-colors" onclick="switchControlTab(event, 'ab-looping-tab')">
                         <i class="fa-solid fa-repeat mr-1.5"></i> Looper & Clipper
                     </button>
                 </div>
@@ -345,36 +420,144 @@
                 <!-- Tab Contents -->
                 <div class="p-6">
                     
-                    <!-- Tab 1: Video Filters & Effects & Simulated AI Upscale -->
-                    <div id="video-effects-tab" class="control-tab-content block">
+                    <!-- Tab 1: Premium Temporal Notes Studio (Timestamp Notebook) -->
+                    <div id="temporal-notes-tab" class="control-tab-content block">
+                        <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 mb-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+                            <div>
+                                <h4 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Temporal Notes Workspace</h4>
+                                <p class="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Capture thoughts synced to video frames. Press <kbd class="px-1 py-0.2 bg-slate-200 dark:bg-slate-800 rounded font-bold">N</kbd> on keyboard for rapid modal logging.</p>
+                            </div>
+                            
+                            <!-- Exporter Studio & Importers -->
+                            <div class="flex flex-wrap gap-2">
+                                <div class="relative">
+                                    <button onclick="toggleExportMenu(event)" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+                                        <i class="fa-solid fa-file-export"></i> Export Notes <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                                    </button>
+                                    <!-- Dropdown list -->
+                                    <div id="export-dropdown-menu" class="hidden absolute right-0 mt-2 w-48 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl shadow-2xl z-50 overflow-hidden text-xs">
+                                        <button onclick="exportTemporalNotes('json')" class="w-full text-left px-4 py-2 hover:bg-slate-100 dark:hover:bg-slate-900 flex items-center gap-2 text-slate-700 dark:text-slate-300"><i class="fa-solid fa-file-code text-indigo-500"></i> JSON Object</button>
+                                        <button onclick="exportTemporalNotes('md')" class="w-full text-left px-4 py-2 hover:bg-slate-100 dark:hover:bg-slate-900 flex items-center gap-2 text-slate-700 dark:text-slate-300"><i class="fa-solid fa-file-markdown text-blue-500"></i> Markdown Log</button>
+                                        <button onclick="exportTemporalNotes('txt')" class="w-full text-left px-4 py-2 hover:bg-slate-100 dark:hover:bg-slate-900 flex items-center gap-2 text-slate-700 dark:text-slate-300"><i class="fa-solid fa-file-lines text-slate-400"></i> Plain Text Report</button>
+                                        <button onclick="exportTemporalNotes('csv')" class="w-full text-left px-4 py-2 hover:bg-slate-100 dark:hover:bg-slate-900 flex items-center gap-2 text-slate-700 dark:text-slate-300"><i class="fa-solid fa-file-csv text-emerald-500"></i> CSV Spreadsheet</button>
+                                        <button onclick="exportTemporalNotes('vtt')" class="w-full text-left px-4 py-2 hover:bg-slate-100 dark:hover:bg-slate-900 flex items-center gap-2 text-slate-700 dark:text-slate-300"><i class="fa-solid fa-closed-captioning text-amber-500"></i> WebVTT Captions</button>
+                                    </div>
+                                </div>
+                                <label class="px-3 py-1.5 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-lg text-xs font-bold cursor-pointer transition border border-slate-300 dark:border-slate-700 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-file-import"></i> Load Backup
+                                    <input type="file" id="temporal-import-input" accept=".json" class="hidden" onchange="importTemporalBackup(event)">
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Main Studio Dashboard Split -->
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                            
+                            <!-- Left Creator Panel (5 Cols) -->
+                            <div class="md:col-span-5 bg-slate-100 dark:bg-slate-950/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800/80 flex flex-col gap-3">
+                                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center justify-between">
+                                    <span>Create Timestamp Note</span>
+                                    <span id="captured-timer-pill" class="text-[10px] bg-blue-100 dark:bg-blue-600/20 text-blue-700 dark:text-blue-400 px-2 py-0.5 rounded font-mono font-bold animate-pulse">00:00:00.000</span>
+                                </h5>
+
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Captured Time</label>
+                                        <input type="text" id="note-time-display-captured" value="00:00:00.000" disabled class="w-full bg-slate-200 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-500 dark:text-slate-400 font-mono mt-1">
+                                    </div>
+                                    <div class="flex items-end">
+                                        <button onclick="snapVideoCurrentTimestamp()" class="w-full py-1.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold rounded-lg border border-slate-300 dark:border-slate-700 transition flex items-center justify-center gap-1">
+                                            <i class="fa-solid fa-stopwatch text-indigo-500"></i> Sync Time
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 gap-2.5">
+                                    <div>
+                                        <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Category Type</label>
+                                        <select id="note-category-select" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 mt-1 focus:outline-none focus:border-blue-500">
+                                            <option value="text" data-color="#64748b" selected>📝 Text Note (Slate)</option>
+                                            <option value="todo" data-color="#d97706">⚠️ TODO Note (Amber)</option>
+                                            <option value="question" data-color="#2563eb">❓ Question (Blue)</option>
+                                            <option value="highlight" data-color="#059669">🌟 Highlight (Green)</option>
+                                            <option value="bug" data-color="#dc2626">🛑 Bug Report (Red)</option>
+                                            <option value="scene" data-color="#4f46e5">🎬 Scene Marker (Purple)</option>
+                                        </select>
+                                    </div>
+
+                                    <div>
+                                        <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Note message</label>
+                                        <textarea id="note-text-textarea" rows="3" placeholder="Type comments or instructions here..." class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 mt-1 focus:outline-none focus:border-blue-500"></textarea>
+                                    </div>
+                                </div>
+
+                                <button onclick="saveTemporalNote()" class="w-full py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white rounded-lg font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-circle-check"></i> Save Temporal Note
+                                </button>
+                            </div>
+
+                            <!-- Right Viewer Panel (7 Cols) -->
+                            <div class="md:col-span-7 flex flex-col gap-3">
+                                <!-- Search and Filter row -->
+                                <div class="flex flex-col sm:flex-row gap-2">
+                                    <div class="relative flex-grow">
+                                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                        <input type="text" id="note-search-input" oninput="filterTemporalNotes()" placeholder="Query note text, type or categories..." class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-850 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+                                    </div>
+                                    <select id="note-category-filter" onchange="filterTemporalNotes()" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-850 rounded-xl px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:outline-none">
+                                        <option value="all">🔍 All Types</option>
+                                        <option value="text">📝 Text Note</option>
+                                        <option value="todo">⚠️ TODO</option>
+                                        <option value="question">❓ Question</option>
+                                        <option value="highlight">🌟 Highlight</option>
+                                        <option value="bug">🛑 Bug Report</option>
+                                        <option value="scene">🎬 Scene Marker</option>
+                                    </select>
+                                </div>
+
+                                <!-- Scrollable Library Container -->
+                                <div class="bg-white dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 rounded-xl p-3 flex-grow max-h-[280px] overflow-y-auto flex flex-col gap-2 transition-all duration-300" id="temporal-notes-container">
+                                    <!-- Populated dynamically -->
+                                    <div class="text-center py-16 text-slate-400 dark:text-slate-500 font-mono text-xs">
+                                        <i class="fa-solid fa-book-bookmark text-3xl mb-3 text-slate-300 dark:text-slate-700 block"></i>
+                                        Notebook is empty. Use the quick note features to populate frames.
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Video Filters & Effects & Simulated AI Upscale -->
+                    <div id="video-effects-tab" class="control-tab-content hidden">
                         <div id="yt-filters-warning" class="hidden mb-4 p-3 bg-amber-950/40 border border-amber-800/60 rounded-xl text-xs text-amber-300">
                             <i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Note: Canvas-based AI 4K scaling and advanced pixel overlays are restricted on YouTube video feeds due to standard cross-origin security rules (CORS). Upload local media files to unlock full filter capabilities.
                         </div>
 
-                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 pb-6 border-b border-slate-800">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 pb-6 border-b border-slate-200 dark:border-slate-800">
                             <div>
-                                <h4 class="text-sm font-bold uppercase tracking-wider text-slate-400">Post-Process Video Filters</h4>
-                                <p class="text-xs text-slate-500 mt-0.5">Optimize contrast, brightness, and color saturation elements.</p>
+                                <h4 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-sans">Post-Process Video Filters</h4>
+                                <p class="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Optimize contrast, brightness, and color saturation elements.</p>
                             </div>
                             
                             <div class="flex flex-wrap items-center gap-3">
                                 <!-- Reset Filters Action Button -->
-                                <button id="reset-filters-btn" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 active:bg-slate-900 text-slate-300 hover:text-white rounded-xl text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5" title="Restore default settings">
-                                    <i class="fa-solid fa-arrow-rotate-left text-blue-400"></i>
+                                <button id="reset-filters-btn" class="px-3.5 py-2 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 active:bg-slate-900 text-slate-800 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 transition flex items-center gap-1.5" title="Restore default settings">
+                                    <i class="fa-solid fa-arrow-rotate-left text-blue-500 dark:text-blue-400"></i>
                                     <span>Reset Filters</span>
                                 </button>
 
                                 <!-- Premium AI Enhancement Toggle -->
-                                <div class="flex items-center gap-3 bg-slate-950/80 px-4 py-2 rounded-xl border border-blue-500/30">
+                                <div class="flex items-center gap-3 bg-slate-100 dark:bg-slate-950/80 px-4 py-2 rounded-xl border border-slate-200 dark:border-blue-500/30">
                                     <div class="flex flex-col">
-                                        <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
-                                            <i class="fa-solid fa-wand-magic-sparkles text-blue-400"></i> AI 4K Upscaler Sim
+                                        <span class="text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                                            <i class="fa-solid fa-wand-magic-sparkles text-blue-500"></i> AI 4K Upscaler Sim
                                         </span>
                                         <span class="text-[10px] text-slate-400">Fidelity & Contrast Enhance</span>
                                     </div>
-                                    <label class="relative inline-flex items-center cursor-pointer">
+                                    <label class="relative inline-flex items-center cursor-pointer select-none">
                                         <input type="checkbox" id="ai-upscaler-toggle" class="sr-only peer">
-                                        <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                        <div class="w-11 h-6 bg-slate-300 dark:bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                                     </label>
                                 </div>
                             </div>
@@ -384,92 +567,92 @@
                             <!-- Brightness -->
                             <div class="flex flex-col gap-1.5">
                                 <div class="flex justify-between text-xs">
-                                    <span class="text-slate-300 font-medium">Brightness</span>
-                                    <span id="brightness-val" class="font-bold text-blue-400 font-mono">100%</span>
+                                    <span class="text-slate-700 dark:text-slate-300 font-medium">Brightness</span>
+                                    <span id="brightness-val" class="font-bold text-blue-600 dark:text-blue-400 font-mono">100%</span>
                                 </div>
-                                <input type="range" id="filter-brightness" min="0" max="250" value="100" class="w-full h-1 bg-slate-800 accent-blue-500">
+                                <input type="range" id="filter-brightness" min="0" max="250" value="100" class="w-full h-1 bg-slate-300 dark:bg-slate-800 accent-blue-500">
                             </div>
                             <!-- Contrast -->
                             <div class="flex flex-col gap-1.5">
                                 <div class="flex justify-between text-xs">
-                                    <span class="text-slate-300 font-medium">Contrast</span>
-                                    <span id="contrast-val" class="font-bold text-blue-400 font-mono">100%</span>
+                                    <span class="text-slate-700 dark:text-slate-300 font-medium">Contrast</span>
+                                    <span id="contrast-val" class="font-bold text-blue-600 dark:text-blue-400 font-mono">100%</span>
                                 </div>
-                                <input type="range" id="filter-contrast" min="0" max="250" value="100" class="w-full h-1 bg-slate-800 accent-blue-500">
+                                <input type="range" id="filter-contrast" min="0" max="250" value="100" class="w-full h-1 bg-slate-300 dark:bg-slate-800 accent-blue-500">
                             </div>
                             <!-- Saturation -->
                             <div class="flex flex-col gap-1.5">
                                 <div class="flex justify-between text-xs">
-                                    <span class="text-slate-300 font-medium">Saturation</span>
-                                    <span id="saturation-val" class="font-bold text-blue-400 font-mono">100%</span>
+                                    <span class="text-slate-700 dark:text-slate-300 font-medium">Saturation</span>
+                                    <span id="saturation-val" class="font-bold text-blue-600 dark:text-blue-400 font-mono">100%</span>
                                 </div>
-                                <input type="range" id="filter-saturation" min="0" max="250" value="100" class="w-full h-1 bg-slate-800 accent-blue-500">
+                                <input type="range" id="filter-saturation" min="0" max="250" value="100" class="w-full h-1 bg-slate-300 dark:bg-slate-800 accent-blue-500">
                             </div>
                             <!-- Blur -->
                             <div class="flex flex-col gap-1.5">
                                 <div class="flex justify-between text-xs">
-                                    <span class="text-slate-300 font-medium">Gaussian Blur</span>
-                                    <span id="blur-val" class="font-bold text-blue-400 font-mono">0px</span>
+                                    <span class="text-slate-700 dark:text-slate-300 font-medium">Gaussian Blur</span>
+                                    <span id="blur-val" class="font-bold text-blue-600 dark:text-blue-400 font-mono">0px</span>
                                 </div>
-                                <input type="range" id="filter-blur" min="0" max="20" value="0" class="w-full h-1 bg-slate-800 accent-blue-500">
+                                <input type="range" id="filter-blur" min="0" max="20" value="0" class="w-full h-1 bg-slate-300 dark:bg-slate-800 accent-blue-500">
                             </div>
                             <!-- Grayscale -->
                             <div class="flex flex-col gap-1.5">
                                 <div class="flex justify-between text-xs">
-                                    <span class="text-slate-300 font-medium">Grayscale</span>
-                                    <span id="grayscale-val" class="font-bold text-blue-400 font-mono">0%</span>
+                                    <span class="text-slate-700 dark:text-slate-300 font-medium">Grayscale</span>
+                                    <span id="grayscale-val" class="font-bold text-blue-600 dark:text-blue-400 font-mono">0%</span>
                                 </div>
-                                <input type="range" id="filter-grayscale" min="0" max="100" value="0" class="w-full h-1 bg-slate-800 accent-blue-500">
+                                <input type="range" id="filter-grayscale" min="0" max="100" value="0" class="w-full h-1 bg-slate-300 dark:bg-slate-800 accent-blue-500">
                             </div>
                             <!-- Sepia -->
                             <div class="flex flex-col gap-1.5">
                                 <div class="flex justify-between text-xs">
-                                    <span class="text-slate-300 font-medium">Sepia</span>
-                                    <span id="sepia-val" class="font-bold text-blue-400 font-mono">0%</span>
+                                    <span class="text-slate-700 dark:text-slate-300 font-medium">Sepia</span>
+                                    <span id="sepia-val" class="font-bold text-blue-600 dark:text-blue-400 font-mono">0%</span>
                                 </div>
-                                <input type="range" id="filter-sepia" min="0" max="100" value="0" class="w-full h-1 bg-slate-800 accent-blue-500">
+                                <input type="range" id="filter-sepia" min="0" max="100" value="0" class="w-full h-1 bg-slate-300 dark:bg-slate-800 accent-blue-500">
                             </div>
                         </div>
 
                         <!-- Aspect Ratio Quick Selection & Playback speed -->
-                        <div class="mt-6 pt-6 border-t border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="mt-6 pt-6 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
-                                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Aspect Ratio Configuration</h5>
-                                <div class="flex flex-wrap gap-2">
-                                    <button onclick="setAspectRatio('16-9')" class="px-3 py-1.5 bg-blue-600 text-white rounded-md text-xs font-semibold border border-slate-700 active-aspect-btn">16:9 Standard</button>
-                                    <button onclick="setAspectRatio('4-3')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-md text-xs font-semibold border border-slate-700">4:3 Retro</button>
-                                    <button onclick="setAspectRatio('21-9')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-md text-xs font-semibold border border-slate-700">21:9 Ultrawide</button>
-                                    <button onclick="setAspectRatio('stretch')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-md text-xs font-semibold border border-slate-700">Stretch Fill</button>
-                                    <button onclick="setAspectRatio('zoom')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-md text-xs font-semibold border border-slate-700">Zoom Fit</button>
-                                    <button onclick="setAspectRatio('fit')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-md text-xs font-semibold border border-slate-700">Default Fit</button>
+                                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 font-sans">Aspect Ratio Configuration</h5>
+                                <div class="flex flex-wrap gap-2" id="aspect-btn-wrapper">
+                                    <button onclick="setAspectRatio('16-9')" class="px-3 py-1.5 bg-blue-600 text-white rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-700 active-aspect-btn">16:9 Standard</button>
+                                    <button onclick="setAspectRatio('4-3')" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-700">4:3 Retro</button>
+                                    <button onclick="setAspectRatio('21-9')" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-700">21:9 Ultrawide</button>
+                                    <button onclick="setAspectRatio('stretch')" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-700">Stretch Fill</button>
+                                    <button onclick="setAspectRatio('zoom')" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-700">Zoom Fit</button>
+                                    <button onclick="setAspectRatio('fit')" class="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-700">Default Fit</button>
                                 </div>
                             </div>
 
                             <div>
-                                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Playback Velocity Control (Up to 4.0x)</h5>
+                                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">Playback Velocity Control (Up to 4.0x)</h5>
                                 <div class="flex flex-col gap-3">
                                     <div class="flex items-center gap-4">
-                                        <input type="range" id="speed-slider" min="0.25" max="4.0" step="0.25" value="1.0" class="flex-grow h-1.5 bg-slate-800 accent-indigo-500">
-                                        <div class="px-3 py-1 bg-indigo-950 text-indigo-300 rounded font-mono font-bold text-sm min-w-[50px] text-center" id="speed-indicator">
+                                        <input type="range" id="speed-slider" min="0.25" max="4.0" step="0.25" value="1.0" class="flex-grow h-1.5 bg-slate-300 dark:bg-slate-800 accent-indigo-500">
+                                        <div class="px-3 py-1 bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 rounded font-mono font-bold text-sm min-w-[50px] text-center" id="speed-indicator">
                                             1.0x
                                         </div>
-                                        <button onclick="resetPlaybackSpeed()" class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold" title="Reset speed to normal">Reset</button>
+                                        <button onclick="resetPlaybackSpeed()" class="text-xs text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 font-semibold" title="Reset speed to normal">Reset</button>
                                     </div>
                                     <div class="flex flex-wrap gap-1.5">
-                                        <button onclick="setSpeedPreset(0.25)" class="px-2 py-1 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded text-[10px] font-semibold text-slate-300">0.25x (Slow)</button>
-                                        <button onclick="setSpeedPreset(0.5)" class="px-2 py-1 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded text-[10px] font-semibold text-slate-300">0.5x</button>
-                                        <button onclick="setSpeedPreset(1.0)" class="px-2 py-1 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded text-[10px] font-semibold text-slate-300">1.0x (Normal)</button>
-                                        <button onclick="setSpeedPreset(1.5)" class="px-2 py-1 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded text-[10px] font-semibold text-slate-300">1.5x</button>
-                                        <button onclick="setSpeedPreset(2.0)" class="px-2 py-1 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded text-[10px] font-semibold text-slate-300">2.0x</button>
-                                        <button onclick="setSpeedPreset(3.0)" class="px-2 py-1 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded text-[10px] font-semibold text-slate-300">3.0x</button>
-                                        <button onclick="setSpeedPreset(4.0)" class="px-2 py-1 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded text-[10px] font-semibold text-slate-300">4.0x (Ultra)</button>
+                                        <button onclick="setSpeedPreset(0.25)" class="px-2 py-1 bg-slate-200 hover:bg-slate-350 dark:bg-slate-950 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-800 rounded text-[10px] font-semibold text-slate-700 dark:text-slate-300">0.25x (Slow)</button>
+                                        <button onclick="setSpeedPreset(0.5)" class="px-2 py-1 bg-slate-200 hover:bg-slate-350 dark:bg-slate-950 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-800 rounded text-[10px] font-semibold text-slate-700 dark:text-slate-300">0.5x</button>
+                                        <button onclick="setSpeedPreset(1.0)" class="px-2 py-1 bg-slate-200 hover:bg-slate-350 dark:bg-slate-950 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-800 rounded text-[10px] font-semibold text-slate-700 dark:text-slate-300">1.0x (Normal)</button>
+                                        <button onclick="setSpeedPreset(1.5)" class="px-2 py-1 bg-slate-200 hover:bg-slate-350 dark:bg-slate-950 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-800 rounded text-[10px] font-semibold text-slate-700 dark:text-slate-300">1.5x</button>
+                                        <button onclick="setSpeedPreset(2.0)" class="px-2 py-1 bg-slate-200 hover:bg-slate-350 dark:bg-slate-950 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-800 rounded text-[10px] font-semibold text-slate-700 dark:text-slate-300">2.0x</button>
+                                        <button onclick="setSpeedPreset(3.0)" class="px-2 py-1 bg-slate-200 hover:bg-slate-350 dark:bg-slate-950 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-800 rounded text-[10px] font-semibold text-slate-700 dark:text-slate-300">3.0x</button>
+                                        <button onclick="setSpeedPreset(4.0)" class="px-2 py-1 bg-slate-200 hover:bg-slate-350 dark:bg-slate-950 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-800 rounded text-[10px] font-semibold text-slate-700 dark:text-slate-300">4.0x (Ultra)</button>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Tab 2: Audio Booster Setup, Equalizer & Real-time Visualizer -->
+                    <!-- Tab 3: Audio Booster Setup, Equalizer & Real-time Visualizer -->
                     <div id="audio-equalizer-tab" class="control-tab-content hidden">
                         <div id="yt-audio-warning" class="hidden mb-4 p-3 bg-amber-950/40 border border-amber-800/60 rounded-xl text-xs text-amber-300">
                             <i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Note: Direct audio nodes routing, 400% volume boosting, and live canvas spectrum visualizers are locked on YouTube sources due to standard cross-origin sandboxing. Volume remains standard inside the stream player frame.
@@ -478,11 +661,11 @@
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                             
                             <!-- Visualizer Screen Frame -->
-                            <div class="lg:col-span-4 flex flex-col justify-center bg-slate-950 p-4 rounded-xl border border-slate-800">
-                                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
+                            <div class="lg:col-span-4 flex flex-col justify-center bg-white dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
+                                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2 flex items-center gap-1.5 font-sans">
                                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Live Audio Spectrum
                                 </h5>
-                                <div class="relative w-full h-32 bg-slate-900 rounded-lg overflow-hidden flex items-center justify-center border border-slate-800/80">
+                                <div class="relative w-full h-32 bg-slate-100 dark:bg-slate-900 rounded-lg overflow-hidden flex items-center justify-center border border-slate-200 dark:border-slate-800/80">
                                     <canvas id="visualizer-canvas" class="w-full h-full"></canvas>
                                     <p id="visualizer-fallback-text" class="absolute text-[10px] text-slate-500 font-mono text-center px-4">Upload a local video file to initialize high fidelity visualizer spectrum</p>
                                 </div>
@@ -490,91 +673,33 @@
 
                             <!-- Manual Equalizer & Profiles -->
                             <div class="lg:col-span-8 flex flex-col">
-                                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Equalizer Preset Profiles</h5>
-                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+                                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 font-sans">Equalizer Preset Profiles</h5>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4" id="eq-preset-wrapper">
                                     <button onclick="applyEQPreset('flat')" class="px-3 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold transition active-eq-btn">Flat (Standard)</button>
-                                    <button onclick="applyEQPreset('bass')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-semibold transition">Bass Boost</button>
-                                    <button onclick="applyEQPreset('vocals')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-semibold transition">Vocals Clear</button>
-                                    <button onclick="applyEQPreset('treble')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-semibold transition">Treble Enhance</button>
+                                    <button onclick="applyEQPreset('bass')" class="px-3 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-300 rounded-lg text-xs font-semibold transition">Bass Boost</button>
+                                    <button onclick="applyEQPreset('vocals')" class="px-3 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-300 rounded-lg text-xs font-semibold transition">Vocals Clear</button>
+                                    <button onclick="applyEQPreset('treble')" class="px-3 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-300 rounded-lg text-xs font-semibold transition">Treble Enhance</button>
                                 </div>
 
-                                <div class="bg-slate-950/40 p-4 rounded-xl border border-slate-800 flex justify-around items-center">
+                                <div class="bg-slate-100 dark:bg-slate-950/40 p-4 rounded-xl border border-slate-200 dark:border-slate-800 flex justify-around items-center">
                                     <!-- Bass Band -->
                                     <div class="flex flex-col items-center gap-2">
                                         <span class="text-[9px] font-bold text-slate-500 uppercase">Bass (60Hz)</span>
                                         <input type="range" id="eq-low" min="-12" max="12" value="0" class="h-24 -rotate-180" style="writing-mode: vertical-lr; direction: rtl;">
-                                        <span id="eq-low-val" class="text-xs font-bold text-slate-400">0 dB</span>
+                                        <span id="eq-low-val" class="text-xs font-bold text-slate-700 dark:text-slate-400">0 dB</span>
                                     </div>
                                     <!-- Mid Band -->
                                     <div class="flex flex-col items-center gap-2">
                                         <span class="text-[9px] font-bold text-slate-500 uppercase">Mid (1kHz)</span>
                                         <input type="range" id="eq-mid" min="-12" max="12" value="0" class="h-24 -rotate-180" style="writing-mode: vertical-lr; direction: rtl;">
-                                        <span id="eq-mid-val" class="text-xs font-bold text-slate-400">0 dB</span>
+                                        <span id="eq-mid-val" class="text-xs font-bold text-slate-700 dark:text-slate-400">0 dB</span>
                                     </div>
                                     <!-- Treble Band -->
                                     <div class="flex flex-col items-center gap-2">
                                         <span class="text-[9px] font-bold text-slate-500 uppercase">Treble (8kHz)</span>
                                         <input type="range" id="eq-high" min="-12" max="12" value="0" class="h-24 -rotate-180" style="writing-mode: vertical-lr; direction: rtl;">
-                                        <span id="eq-high-val" class="text-xs font-bold text-slate-400">0 dB</span>
+                                        <span id="eq-high-val" class="text-xs font-bold text-slate-700 dark:text-slate-400">0 dB</span>
                                     </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Tab 3: Interactive Annotation & Subtitles with Exporter -->
-                    <div id="annotations-tab" class="control-tab-content hidden">
-                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 border-b border-slate-800 pb-4">
-                            <div>
-                                <h4 class="text-sm font-bold uppercase tracking-wider text-slate-400">Live Subtitle & Annotation Studio</h4>
-                                <p class="text-xs text-slate-500 mt-0.5">Synchronize dynamic overlays, notes, or subtitles. Annotations trigger automatically at exact timestamps.</p>
-                            </div>
-                            <!-- Export and Import buttons -->
-                            <div class="flex gap-2">
-                                <button onclick="exportSubtitlesAsVTT()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5">
-                                    <i class="fa-solid fa-file-arrow-down"></i> Export WebVTT
-                                </button>
-                                <label class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-bold cursor-pointer transition border border-slate-700 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-file-import"></i> Load SRT / VTT
-                                    <input type="file" id="srt-file-input" accept=".srt,.vtt" class="hidden" onchange="importSubtitleFile(event)">
-                                </label>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <!-- Creator Interface -->
-                            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col gap-3">
-                                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400">Add Annotation Marker</h5>
-                                
-                                <div>
-                                    <label class="text-[11px] font-bold text-slate-400 uppercase">Marker Message</label>
-                                    <input type="text" id="annotation-text" placeholder="e.g. Look at this beautiful scene!" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-200 mt-1 focus:outline-none focus:border-blue-500">
-                                </div>
-
-                                <div class="grid grid-cols-2 gap-3">
-                                    <div>
-                                        <label class="text-[11px] font-bold text-slate-400 uppercase">Display Time (Seconds)</label>
-                                        <input type="number" id="annotation-time" value="0" min="0" step="1" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-200 mt-1 focus:outline-none focus:border-blue-500">
-                                    </div>
-                                    <div>
-                                        <label class="text-[11px] font-bold text-slate-400 uppercase">Capture Current Time</label>
-                                        <button onclick="captureCurrentTimeToAnnotation()" class="w-full mt-1 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 rounded-lg border border-slate-700 transition">
-                                            <i class="fa-solid fa-clock mr-1"></i> Use Current
-                                        </button>
-                                    </div>
-                                </div>
-
-                                <button onclick="addNewAnnotation()" class="w-full py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-bold text-sm shadow-md shadow-blue-500/10 hover:from-blue-500 hover:to-indigo-500 transition mt-2">
-                                    <i class="fa-solid fa-plus-circle mr-1.5"></i> Add Annotation Trigger
-                                </button>
-                            </div>
-
-                            <!-- Active annotations register -->
-                            <div class="flex flex-col">
-                                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Synced Annotation List</h5>
-                                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex-grow max-h-48 overflow-y-auto" id="annotation-list-box">
-                                    <!-- Populated dynamically -->
-                                    <p class="text-xs text-slate-500 text-center py-6">No custom annotations created. Set one up to see it displayed!</p>
                                 </div>
                             </div>
                         </div>
@@ -586,54 +711,54 @@
                             <i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Note: Local-side stream recorders and fragment clipping exports are unavailable for YouTube links due to standard Web Audio/Video security wrappers. Load local files to clip segments.
                         </div>
 
-                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 pb-4 border-b border-slate-800">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 pb-4 border-b border-slate-200 dark:border-slate-800">
                             <div>
-                                <h4 class="text-sm font-bold uppercase tracking-wider text-slate-400">A-B Segment Repeat Looper & Clip Exporter</h4>
-                                <p class="text-xs text-slate-400 mt-0.5">Focus, repeat, and trim specific segments of the video. Directly record and download the chosen clip client-side!</p>
+                                <h4 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 font-sans">A-B Segment Repeat Looper & Clip Exporter</h4>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Focus, repeat, and trim specific segments of the video. Directly record and download the chosen clip client-side!</p>
                             </div>
                             
                             <!-- Exporter Button -->
-                            <button id="clip-exporter-btn" onclick="startExportClipSegment()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-600 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-emerald-900/10" disabled>
+                            <button id="clip-exporter-btn" onclick="startExportClipSegment()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-200 dark:disabled:bg-slate-800 disabled:text-slate-400 dark:disabled:text-slate-600 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-emerald-900/10" disabled>
                                 <i class="fa-solid fa-scissors"></i> Record & Export Segment
                             </button>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-950/40 p-4 rounded-xl border border-slate-800">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-100 dark:bg-slate-950/40 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
                             <!-- Controls -->
                             <div class="flex flex-col gap-4">
                                 <div class="flex gap-3">
-                                    <button id="set-point-a-btn" class="flex-1 py-2.5 bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 border border-blue-500/20 rounded-lg font-bold text-xs uppercase tracking-wider transition">
+                                    <button id="set-point-a-btn" class="flex-1 py-2.5 bg-blue-600/10 dark:bg-blue-600/20 hover:bg-blue-600/20 dark:hover:bg-blue-600/30 text-blue-600 dark:text-blue-400 border border-blue-500/20 rounded-lg font-bold text-xs uppercase tracking-wider transition">
                                         Set Point A (Start)
                                     </button>
-                                    <button id="set-point-b-btn" class="flex-1 py-2.5 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 border border-indigo-500/20 rounded-lg font-bold text-xs uppercase tracking-wider transition">
+                                    <button id="set-point-b-btn" class="flex-1 py-2.5 bg-indigo-600/10 dark:bg-indigo-600/20 hover:bg-indigo-600/20 dark:hover:bg-indigo-600/30 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 rounded-lg font-bold text-xs uppercase tracking-wider transition">
                                         Set Point B (End)
                                     </button>
                                 </div>
 
                                 <div class="flex items-center justify-between">
                                     <div class="flex items-center gap-2">
-                                        <input type="checkbox" id="ab-loop-enable" class="w-4 h-4 text-blue-600 bg-slate-800 rounded border-slate-700 focus:ring-blue-500">
-                                        <label for="ab-loop-enable" class="text-xs font-bold uppercase tracking-wider text-slate-300">Enable A-B Loop</label>
+                                        <input type="checkbox" id="ab-loop-enable" class="w-4 h-4 text-blue-600 bg-slate-300 dark:bg-slate-800 rounded border-slate-400 dark:border-slate-700 focus:ring-blue-500">
+                                        <label for="ab-loop-enable" class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 select-none">Enable A-B Loop</label>
                                     </div>
-                                    <button id="clear-ab-btn" class="text-xs text-red-400 hover:text-red-300 font-semibold">
+                                    <button id="clear-ab-btn" class="text-xs text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-350 font-semibold">
                                         <i class="fa-solid fa-trash mr-1"></i> Clear Loop points
                                     </button>
                                 </div>
                             </div>
 
                             <!-- Display Status -->
-                            <div class="flex flex-col justify-center border-l border-slate-800 pl-6 gap-2">
+                            <div class="flex flex-col justify-center border-l border-slate-200 dark:border-slate-800 pl-6 gap-2">
                                 <div class="flex justify-between text-xs">
-                                    <span class="text-slate-400">Point A (Start):</span>
-                                    <span id="point-a-val" class="font-mono font-bold text-blue-400">Not Set</span>
+                                    <span class="text-slate-500 dark:text-slate-400 font-medium">Point A (Start):</span>
+                                    <span id="point-a-val" class="font-mono font-bold text-blue-600 dark:text-blue-400">Not Set</span>
                                 </div>
                                 <div class="flex justify-between text-xs">
-                                    <span class="text-slate-400">Point B (End):</span>
-                                    <span id="point-b-val" class="font-mono font-bold text-indigo-400">Not Set</span>
+                                    <span class="text-slate-500 dark:text-slate-400 font-medium">Point B (End):</span>
+                                    <span id="point-b-val" class="font-mono font-bold text-indigo-600 dark:text-indigo-400">Not Set</span>
                                 </div>
-                                <div class="flex justify-between text-xs pt-2 border-t border-slate-800">
-                                    <span class="text-slate-400">Loop Status:</span>
-                                    <span id="ab-status-text" class="text-slate-500 font-bold">Inactive</span>
+                                <div class="flex justify-between text-xs pt-2 border-t border-slate-200 dark:border-slate-800">
+                                    <span class="text-slate-500 dark:text-slate-400 font-medium">Loop Status:</span>
+                                    <span id="ab-status-text" class="text-slate-400 dark:text-slate-500 font-bold">Inactive</span>
                                 </div>
                             </div>
                         </div>
@@ -644,29 +769,29 @@
         </div>
 
         <!-- Right Side: Custom Playlist, Upload Tray & Snapshots (4 Columns) -->
-        <div class="lg:col-span-4 flex flex-col gap-6">
+        <div id="sidebar-container-block" class="lg:col-span-4 flex flex-col gap-6 transition-all duration-300">
             
             <!-- Quick Upload Box -->
-            <div class="bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 rounded-2xl p-5 shadow-lg relative overflow-hidden group">
+            <div class="bg-white dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-lg relative overflow-hidden group transition-colors">
                 <div class="absolute -right-10 -bottom-10 w-36 h-36 bg-blue-600/5 rounded-full blur-2xl group-hover:bg-blue-600/10 transition-colors duration-500"></div>
                 
-                <h3 class="text-base font-bold text-slate-200 mb-2 flex items-center gap-2">
+                <h3 class="text-base font-bold text-slate-800 dark:text-slate-200 mb-2 flex items-center gap-2">
                     <i class="fa-solid fa-circle-arrow-up text-blue-500"></i> Media Studio Upload
                 </h3>
-                <p class="text-xs text-slate-400 mb-4">Directly load files inside the browser pipeline, or enter an ad-free clean YouTube stream link below.</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Directly load files inside the browser pipeline, or enter an ad-free clean YouTube stream link below.</p>
                 
                 <!-- Dropzone Area -->
-                <div id="dropzone" class="border-2 border-dashed border-slate-800 hover:border-blue-500/50 bg-slate-950/50 hover:bg-slate-900/50 rounded-xl p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-300 mb-4">
-                    <i class="fa-solid fa-clapperboard text-2xl text-slate-600 mb-2 group-hover:text-blue-500 transition-colors"></i>
-                    <p class="text-xs font-bold text-slate-300">Drag & Drop Local Video</p>
+                <div id="dropzone" class="border-2 border-dashed border-slate-300 hover:border-blue-500/50 dark:border-slate-800 dark:hover:border-blue-500/50 bg-slate-100 dark:bg-slate-950/50 hover:bg-slate-200 dark:hover:bg-slate-900/50 rounded-xl p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-300 mb-4">
+                    <i class="fa-solid fa-clapperboard text-2xl text-slate-500 dark:text-slate-600 mb-2 group-hover:text-blue-500 transition-colors"></i>
+                    <p class="text-xs font-bold text-slate-700 dark:text-slate-300">Drag & Drop Local Video</p>
                     <p class="text-[10px] text-slate-500">or click to browse local folders</p>
                 </div>
 
                 <!-- YouTube URL Loader -->
-                <div class="border-t border-slate-850 pt-3">
+                <div class="border-t border-slate-200 dark:border-slate-850 pt-3">
                     <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Load clean YouTube URL</label>
                     <div class="flex flex-col gap-2">
-                        <input type="text" id="youtube-url-input" placeholder="Paste YouTube link (e.g. watch?v=...)" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500 font-sans">
+                        <input type="text" id="youtube-url-input" placeholder="Paste YouTube link (e.g. watch?v=...)" class="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500 font-sans font-medium">
                         <button id="load-youtube-btn" class="w-full py-2 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white rounded-lg font-bold text-xs shadow-md shadow-red-900/15 transition flex items-center justify-center gap-1.5">
                             <i class="fa-brands fa-youtube text-sm"></i>
                             <span>Inject Ad-Free Stream</span>
@@ -676,23 +801,23 @@
             </div>
 
             <!-- Media Studio Library / Playlist -->
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg flex-grow flex flex-col">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-lg flex-grow flex flex-col transition-colors">
                 <div class="flex items-center justify-between mb-3">
-                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-                        <i class="fa-solid fa-list-ul text-blue-400"></i> Playlist Registry (<span id="playlist-count">0</span>)
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
+                        <i class="fa-solid fa-list-ul text-blue-500 dark:text-blue-400"></i> Playlist Registry (<span id="playlist-count">0</span>)
                     </h3>
-                    <button id="clear-playlist-btn" class="text-[11px] text-red-400 hover:text-red-300 font-semibold" title="Clear all media">
+                    <button id="clear-playlist-btn" class="text-[11px] text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-350 font-semibold" title="Clear all media">
                         Clear All
                     </button>
                 </div>
 
                 <!-- Playlist Box -->
                 <div class="flex-grow overflow-y-auto max-h-[220px] flex flex-col gap-2 pr-1">
-                    <!-- Playlist empty state sits outside the container to avoid being deleted on clear -->
-                    <div class="flex flex-col items-center justify-center py-10 text-center text-slate-500 border border-dashed border-slate-800/60 rounded-xl" id="playlist-empty-state">
+                    <!-- Playlist empty state -->
+                    <div class="flex flex-col items-center justify-center py-10 text-center text-slate-400 dark:text-slate-500 border border-dashed border-slate-200 dark:border-slate-800/60 rounded-xl" id="playlist-empty-state">
                         <i class="fa-solid fa-folder-open text-2xl mb-2"></i>
                         <span class="text-xs font-semibold">Playlist is empty</span>
-                        <span class="text-[10px] mt-1 text-slate-600">Upload video to populate registry</span>
+                        <span class="text-[10px] mt-1 text-slate-500">Upload video to populate registry</span>
                     </div>
                     <!-- Dedicated container for dynamic updates -->
                     <div class="flex flex-col gap-2" id="playlist-container"></div>
@@ -700,13 +825,13 @@
             </div>
 
             <!-- Snapshots Gallery -->
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg flex flex-col">
-                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
-                    <i class="fa-solid fa-images text-emerald-400"></i> Captured Snapshots
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-lg flex flex-col transition-colors">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-images text-emerald-500 dark:text-emerald-400"></i> Captured Snapshots
                 </h3>
                 
                 <div class="grid grid-cols-2 gap-2 max-h-[160px] overflow-y-auto pr-1" id="snapshots-grid">
-                    <div class="col-span-2 flex flex-col items-center justify-center py-6 text-center text-slate-500 border border-dashed border-slate-800 rounded-xl" id="snapshot-empty-state">
+                    <div class="col-span-2 flex flex-col items-center justify-center py-6 text-center text-slate-400 dark:text-slate-500 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl" id="snapshot-empty-state">
                         <i class="fa-solid fa-camera-retro text-xl mb-1.5"></i>
                         <span class="text-xs">No Snapshots Captured</span>
                     </div>
@@ -717,18 +842,62 @@
 
     </main>
 
+    <!-- Interactive Instant Quick Note Modal Popup (Keyboard Shortcut triggering) -->
+    <div id="quick-note-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[9999] flex items-center justify-center p-4 hidden">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl transition-all duration-300">
+            <!-- Modal Header -->
+            <div class="bg-blue-600 text-white px-5 py-4 flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-stopwatch text-lg animate-pulse"></i>
+                    <h4 class="font-bold text-sm tracking-wide uppercase">Rapid Temporal Logging</h4>
+                </div>
+                <button onclick="closeQuickNoteModal()" class="text-white hover:text-slate-200 text-lg">&times;</button>
+            </div>
+            
+            <!-- Modal Body -->
+            <div class="p-5 flex flex-col gap-4">
+                <div class="flex items-center justify-between bg-slate-100 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800/80">
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">AUTO-CAPTURED STAMP:</span>
+                    <span id="modal-timestamp-pill" class="font-mono text-xs font-extrabold text-blue-600 dark:text-blue-400">00:00:00.000</span>
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Select Note Style</label>
+                    <select id="modal-category-select" class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-850 rounded-lg px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+                        <option value="text" selected>📝 General Comment</option>
+                        <option value="todo">⚠️ TODO/Reminder Task</option>
+                        <option value="question">❓ Question/Review Needed</option>
+                        <option value="highlight">🌟 Scene Highlight</option>
+                        <option value="bug">🛑 Bug/QA Report</option>
+                        <option value="scene">🎬 Video Segment Marker</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Message content</label>
+                    <textarea id="modal-text-textarea" rows="3" placeholder="Type comments rapidly..." class="w-full bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-850 rounded-lg px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500"></textarea>
+                </div>
+
+                <div class="flex gap-2.5 justify-end border-t border-slate-150 dark:border-slate-800/80 pt-3">
+                    <button onclick="closeQuickNoteModal()" class="px-4 py-2 bg-slate-200 dark:bg-slate-800 hover:bg-slate-350 dark:hover:bg-slate-700 rounded-xl text-xs font-bold text-slate-800 dark:text-slate-300 transition">Cancel</button>
+                    <button onclick="saveModalTemporalNote()" class="px-5 py-2 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl text-xs transition">Save & Resume</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Hotkeys Manual Modal / Info Footer -->
-    <footer class="mt-auto border-t border-slate-900 bg-slate-950 p-6">
-        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+    <footer class="mt-auto border-t border-slate-200 dark:border-slate-900 bg-white dark:bg-slate-950 p-6 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
             <div class="flex items-center gap-4 flex-wrap">
-                <span class="font-bold text-slate-300">Quick Hotkeys:</span>
-                <span><kbd class="px-1.5 py-0.5 bg-slate-800 text-slate-200 rounded text-[10px]">Space</kbd> Play/Pause</span>
-                <span><kbd class="px-1.5 py-0.5 bg-slate-800 text-slate-200 rounded text-[10px]">M</kbd> Mute</span>
-                <span><kbd class="px-1.5 py-0.5 bg-slate-800 text-slate-200 rounded text-[10px]">F</kbd> Fullscreen</span>
-                <span><kbd class="px-1.5 py-0.5 bg-slate-800 text-slate-200 rounded text-[10px]">L</kbd> Loop</span>
-                <span><kbd class="px-1.5 py-0.5 bg-slate-800 text-slate-200 rounded text-[10px]">S</kbd> Snapshot</span>
-                <span><kbd class="px-1.5 py-0.5 bg-slate-800 text-slate-200 rounded text-[10px]">← / →</kbd> Seek 10s</span>
-                <span><kbd class="px-1.5 py-0.5 bg-slate-800 text-slate-200 rounded text-[10px]">, / .</kbd> Frame Skip</span>
+                <span class="font-bold text-slate-700 dark:text-slate-300">Quick Hotkeys:</span>
+                <span><kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded text-[10px]">N</kbd> Rapid Note capture</span>
+                <span><kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded text-[10px]">Space</kbd> Play/Pause</span>
+                <span><kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded text-[10px]">M</kbd> Mute</span>
+                <span><kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded text-[10px]">F</kbd> Fullscreen</span>
+                <span><kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded text-[10px]">L</kbd> Loop</span>
+                <span><kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded text-[10px]">S</kbd> Snapshot</span>
+                <span><kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded text-[10px]">← / →</kbd> Seek 10s</span>
             </div>
             <div>
                 <span>© 2026 VividPlayer Studio Inc. HTML5 AudioContext Core.</span>
@@ -830,6 +999,20 @@
         const loadYoutubeBtn = document.getElementById('load-youtube-btn');
         const youtubePlayerWrapper = document.getElementById('youtube-player');
 
+        // Theater Mode
+        const toggleTheaterBtn = document.getElementById('toggle-theater-btn');
+        const workspaceGrid = document.getElementById('workspace-grid');
+        const playerContainerBlock = document.getElementById('player-container-block');
+        const sidebarContainerBlock = document.getElementById('sidebar-container-block');
+
+        // Theme system
+        const themeToggleBtn = document.getElementById('theme-toggle-btn');
+
+        // Temporal Notes Core state
+        let temporalNotes = [];
+        let currentlyCapturedTimestampSeconds = 0;
+        let isVideoPausedByModal = false;
+
         // State variables
         let videoList = [];
         let currentVideoIndex = -1;
@@ -847,13 +1030,11 @@
         let pointA = null;
         let pointB = null;
 
-        // Custom Annotations array
-        let annotations = [];
-
         // Fullscreen fallbacks tracking state variables
         let isSimulatedFullscreen = false;
         let ambilightActive = true;
         let nerdStatsActive = false;
+        let isTheaterModeActive = false;
 
         // Media recorder variables for local clipper segment
         let mediaRecorder = null;
@@ -874,7 +1055,30 @@
             setupDoubleClicksAndDragging();
             startAmbilightLoop();
             startNerdStatsLoop();
+            // Start note capture time loop
+            setInterval(updateCapturedTimerBadge, 60);
         });
+
+        // Toggle Dark / Light Theme Modes
+        themeToggleBtn.addEventListener('click', () => {
+            const htmlElement = document.documentElement;
+            if (htmlElement.classList.contains('dark')) {
+                htmlElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+                showStudioToast("Vivid Light theme toggled");
+            } else {
+                htmlElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+                showStudioToast("Vivid Dark theme toggled");
+            }
+        });
+
+        // Restore theme configuration from local storage if available
+        if (localStorage.getItem('theme') === 'light' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: light)').matches)) {
+            document.documentElement.classList.remove('dark');
+        } else {
+            document.documentElement.classList.add('dark');
+        }
 
         function initUIPages() {
             // Setup slider listeners
@@ -939,11 +1143,17 @@
             toggleAmbilightBtn.addEventListener('click', toggleAmbilight);
             toggleNerdStatsBtn.addEventListener('click', toggleNerdStats);
 
+            // Theater mode layout toggle
+            toggleTheaterBtn.addEventListener('click', toggleTheaterMode);
+
             // Clear playlist action
             document.getElementById('clear-playlist-btn').addEventListener('click', clearPlaylist);
 
             // YouTube loaders click
             loadYoutubeBtn.addEventListener('click', loadYouTubeVideoUrl);
+
+            // Quick Note modal trigger
+            document.getElementById('quick-note-trigger-btn').addEventListener('click', () => openQuickNoteModal());
         }
 
         // Setup Drag & Drop files
@@ -953,14 +1163,14 @@
             ['dragenter', 'dragover'].forEach(eventName => {
                 dropzone.addEventListener(eventName, (e) => {
                     e.preventDefault();
-                    dropzone.classList.add('border-blue-500', 'bg-slate-900/60');
+                    dropzone.classList.add('border-blue-500', 'bg-slate-200/50', 'dark:bg-slate-900/60');
                 }, false);
             });
 
             ['dragleave', 'drop'].forEach(eventName => {
                 dropzone.addEventListener(eventName, (e) => {
                     e.preventDefault();
-                    dropzone.classList.remove('border-blue-500', 'bg-slate-900/60');
+                    dropzone.classList.remove('border-blue-500', 'bg-slate-200/50', 'dark:bg-slate-900/60');
                 }, false);
             });
 
@@ -981,11 +1191,15 @@
         function setupKeyboardShortcuts() {
             window.addEventListener('keydown', (e) => {
                 // Ignore hotkeys when user is actively writing subtitles or annotations
-                if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') {
+                if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA' || document.activeElement.tagName === 'SELECT') {
                     return;
                 }
 
                 switch (e.code) {
+                    case 'KeyN':
+                        e.preventDefault();
+                        openQuickNoteModal();
+                        break;
                     case 'Space':
                         e.preventDefault();
                         togglePlay();
@@ -1140,16 +1354,16 @@
 
                 if (multiplier > 1.0) {
                     ampPill.classList.remove('text-emerald-400', 'text-slate-300');
-                    ampPill.classList.add('text-orange-400', 'font-extrabold');
+                    ampPill.classList.add('text-orange-500', 'font-extrabold');
                     audioBoostIndicator.textContent = `Boost Level Activated (${percentage}%)`;
                     audioBoostIndicator.classList.remove('bg-emerald-500/10', 'text-emerald-400', 'border-emerald-500/20');
-                    audioBoostIndicator.classList.add('bg-orange-500/15', 'text-orange-400', 'border-orange-500/30', 'animate-pulse');
+                    audioBoostIndicator.classList.add('bg-orange-500/15', 'text-orange-500', 'border-orange-500/30', 'animate-pulse');
                 } else {
                     ampPill.classList.add('text-emerald-400');
                     ampPill.classList.remove('text-orange-400', 'font-extrabold');
                     audioBoostIndicator.textContent = `Normal Level (${percentage}%)`;
                     audioBoostIndicator.classList.add('bg-emerald-500/10', 'text-emerald-400', 'border-emerald-500/20');
-                    audioBoostIndicator.classList.remove('bg-orange-500/15', 'text-orange-400', 'border-orange-500/30', 'animate-pulse');
+                    audioBoostIndicator.classList.remove('bg-orange-500/15', 'text-orange-500', 'border-orange-500/30', 'animate-pulse');
                 }
             }
         }
@@ -1269,12 +1483,12 @@
         // Dynamic Equalizer presets
         function applyEQPreset(profile) {
             // Reset state highlighting
-            document.querySelectorAll('#audio-equalizer-tab button').forEach(btn => {
+            document.querySelectorAll('#eq-preset-wrapper button').forEach(btn => {
                 btn.classList.remove('bg-blue-600', 'text-white');
-                btn.classList.add('bg-slate-800', 'text-slate-300');
+                btn.classList.add('bg-slate-200', 'dark:bg-slate-800', 'text-slate-800', 'dark:text-slate-300');
             });
             event.target.classList.add('bg-blue-600', 'text-white');
-            event.target.classList.remove('bg-slate-800', 'text-slate-300');
+            event.target.classList.remove('bg-slate-200', 'dark:bg-slate-800', 'text-slate-800', 'dark:text-slate-300');
 
             if (!audioContext) initAudioPipeline();
 
@@ -1426,6 +1640,9 @@
                     console.log("Awaiting manual user click interaction to play...");
                 });
             }
+
+            // Refresh markers on timeline for the loaded video
+            rebuildTimelineMarkers();
         }
 
         function initYouTubePlayerInstance(videoId) {
@@ -1505,7 +1722,7 @@
             }
         }
 
-        // Direct fallback stream engine utilizing the standard youtube.com domains to bypass sandboxing restrictions cleanly
+        // Direct fallback stream engine
         function loadDirectIframeFallback(videoId) {
             if (ytUpdaterInterval) {
                 clearInterval(ytUpdaterInterval);
@@ -1571,14 +1788,14 @@
         function toggleAmbilight() {
             ambilightActive = !ambilightActive;
             if (ambilightActive) {
-                ambilightCanvas.style.opacity = "0.55";
+                ambilightCanvas.style.opacity = "0.4";
                 ambilightStatusLabel.textContent = "ON";
-                ambilightStatusLabel.className = "text-emerald-400 font-bold";
+                ambilightStatusLabel.className = "text-emerald-600 dark:text-emerald-400 font-bold";
                 showStudioToast("Cinema Ambient Glow Sync Activated");
             } else {
                 ambilightCanvas.style.opacity = "0";
                 ambilightStatusLabel.textContent = "OFF";
-                ambilightStatusLabel.className = "text-red-400 font-bold";
+                ambilightStatusLabel.className = "text-red-500 dark:text-red-400 font-bold";
                 showStudioToast("Cinema Ambient Glow Deactivated");
             }
         }
@@ -1638,6 +1855,24 @@
             }
         }
 
+        // Toggle Horizontal Wide Theater Workflow Layout
+        function toggleTheaterMode() {
+            isTheaterModeActive = !isTheaterModeActive;
+            if (isTheaterModeActive) {
+                playerContainerBlock.classList.replace('lg:col-span-8', 'lg:col-span-12');
+                sidebarContainerBlock.classList.replace('flex', 'hidden');
+                toggleTheaterBtn.classList.add('bg-blue-600', 'text-white');
+                toggleTheaterBtn.querySelector('span').textContent = "Collapse Layout";
+                showStudioToast("Theater Mode Activated");
+            } else {
+                playerContainerBlock.classList.replace('lg:col-span-12', 'lg:col-span-8');
+                sidebarContainerBlock.classList.replace('hidden', 'flex');
+                toggleTheaterBtn.classList.remove('bg-blue-600', 'text-white');
+                toggleTheaterBtn.querySelector('span').textContent = "Theater";
+                showStudioToast("Standard Studio Layout Restored");
+            }
+        }
+
         function switchControlTab(event, tabId) {
             document.querySelectorAll('.control-tab-content').forEach(content => {
                 content.classList.add('hidden');
@@ -1647,13 +1882,13 @@
             document.getElementById(tabId).classList.remove('hidden');
             document.getElementById(tabId).classList.add('block');
 
-            event.target.parentNode.querySelectorAll('button').forEach(btn => {
-                btn.classList.remove('text-blue-400', 'border-b-2', 'border-blue-500');
-                btn.classList.add('text-slate-400');
+            event.currentTarget.parentNode.querySelectorAll('button').forEach(btn => {
+                btn.classList.remove('text-blue-600', 'dark:text-blue-400', 'border-b-2', 'border-blue-600', 'border-blue-500');
+                btn.classList.add('text-slate-500', 'dark:text-slate-400');
             });
 
-            event.target.classList.add('text-blue-400', 'border-b-2', 'border-blue-500');
-            event.target.classList.remove('text-slate-400');
+            event.currentTarget.classList.add('text-blue-600', 'dark:text-blue-400', 'border-b-2', 'border-blue-600', 'border-blue-500');
+            event.currentTarget.classList.remove('text-slate-500', 'dark:text-slate-400');
         }
 
         function togglePlay() {
@@ -1710,7 +1945,7 @@
 
         function updatePlayPauseUI(isPlaying) {
             if (isPlaying) {
-                playPauseBtn.innerHTML = '<i class="fa-solid fa-pause text-lg text-blue-400"></i>';
+                playPauseBtn.innerHTML = '<i class="fa-solid fa-pause text-lg text-blue-500 dark:text-blue-400"></i>';
             } else {
                 playPauseBtn.innerHTML = '<i class="fa-solid fa-play text-lg"></i>';
             }
@@ -1751,9 +1986,9 @@
             mainVideo.loop = !mainVideo.loop;
             if (mainVideo.loop) {
                 loopBtn.classList.remove('text-slate-400');
-                loopBtn.classList.add('text-blue-400', 'bg-blue-600/15');
+                loopBtn.classList.add('text-blue-500', 'dark:text-blue-400', 'bg-blue-600/15');
             } else {
-                loopBtn.classList.remove('text-blue-400', 'bg-blue-600/15');
+                loopBtn.classList.remove('text-blue-500', 'dark:text-blue-400', 'bg-blue-600/15');
                 loopBtn.classList.add('text-slate-400');
             }
         }
@@ -1783,6 +2018,24 @@
             durationDisplay.textContent = formatTime(mainVideo.duration);
             if (!audioContext) {
                 initAudioPipeline();
+            }
+            rebuildTimelineMarkers();
+        }
+
+        // Subtitle tracking auto checks
+        function handleAnnotationsTrigger(currentTime) {
+            const overlay = document.getElementById('live-subtitle-overlay');
+            
+            const currentVideoName = currentVideoIndex !== -1 ? videoList[currentVideoIndex].name : 'unknown';
+            const relevantNotes = temporalNotes.filter(n => n.videoName === currentVideoName);
+            
+            const activeNote = relevantNotes.find(note => currentTime >= note.time && currentTime <= (note.time + 3.5));
+
+            if (activeNote) {
+                overlay.textContent = `[${activeNote.category.toUpperCase()}] ${activeNote.text}`;
+                overlay.classList.remove('hidden');
+            } else {
+                overlay.classList.add('hidden');
             }
         }
 
@@ -1904,7 +2157,7 @@
             }
 
             if (isMuted || level === 0) {
-                muteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark text-red-400"></i>';
+                muteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark text-red-500 dark:text-red-400"></i>';
             } else if (level < 0.5) {
                 muteBtn.innerHTML = '<i class="fa-solid fa-volume-low"></i>';
             } else {
@@ -1913,20 +2166,20 @@
         }
 
         function setAspectRatio(ratio) {
-            mainVideo.classList.remove('aspect-16-9', 'aspect-4-3', 'aspect-21-9', 'aspect-stretch', 'aspect-zoom', 'aspect-fit');
+            mainVideo.className = mainVideo.className.replace(/aspect-\S+/g, '');
             mainVideo.classList.add(`aspect-${ratio}`);
 
             // Make sure the iframe wraps ratio parameters nicely
-            youtubePlayerWrapper.classList.remove('aspect-16-9', 'aspect-4-3', 'aspect-21-9', 'aspect-stretch', 'aspect-zoom', 'aspect-fit');
+            youtubePlayerWrapper.className = youtubePlayerWrapper.className.replace(/aspect-\S+/g, '');
             youtubePlayerWrapper.classList.add(`aspect-${ratio}`);
 
-            const aspectBtns = document.querySelectorAll('#video-effects-tab button[onclick^="setAspectRatio"]');
+            const aspectBtns = document.querySelectorAll('#aspect-btn-wrapper button');
             aspectBtns.forEach(btn => {
                 btn.classList.remove('bg-blue-600', 'text-white');
-                btn.classList.add('bg-slate-800', 'text-slate-200');
+                btn.classList.add('bg-slate-200', 'dark:bg-slate-800', 'text-slate-800', 'dark:text-slate-200');
             });
             event.target.classList.add('bg-blue-600', 'text-white');
-            event.target.classList.remove('bg-slate-800', 'text-slate-200');
+            event.target.classList.remove('bg-slate-200', 'dark:bg-slate-800', 'text-slate-800', 'dark:text-slate-200');
         }
 
         function handleSpeedSliderInput(e) {
@@ -2026,7 +2279,7 @@
             if (!document.fullscreenElement) {
                 videoStage.requestFullscreen()
                     .then(() => {
-                        fullscreenBtn.innerHTML = '<i class="fa-solid fa-compress text-lg text-blue-400"></i>';
+                        fullscreenBtn.innerHTML = '<i class="fa-solid fa-compress text-lg text-blue-500 dark:text-blue-400"></i>';
                     })
                     .catch(err => {
                         console.warn("Native fullscreen request rejected. Launching Maximized Theater Mode instead.", err);
@@ -2041,7 +2294,7 @@
         function enterSimulatedFullscreen() {
             isSimulatedFullscreen = true;
             videoStage.classList.add('simulated-fullscreen');
-            fullscreenBtn.innerHTML = '<i class="fa-solid fa-compress text-lg text-blue-400"></i>';
+            fullscreenBtn.innerHTML = '<i class="fa-solid fa-compress text-lg text-blue-500 dark:text-blue-400"></i>';
             showStudioToast("Theater Mode Activated (Native Fullscreen blocked by preview sandbox)");
         }
 
@@ -2059,8 +2312,8 @@
 
             const toast = document.createElement('div');
             toast.id = 'studio-alert-toast';
-            toast.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900/95 border border-blue-500/30 text-blue-300 px-5 py-3 rounded-xl text-xs font-bold shadow-2xl z-[10000] backdrop-blur flex items-center gap-2.5 transition-all duration-300 opacity-0 transform translate-y-2';
-            toast.innerHTML = `<i class="fa-solid fa-circle-info text-blue-400 animate-bounce"></i> <span>${message}</span>`;
+            toast.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 bg-white/95 dark:bg-slate-900/95 border border-blue-500/30 text-blue-800 dark:text-blue-300 px-5 py-3 rounded-xl text-xs font-bold shadow-2xl z-[10000] backdrop-blur flex items-center gap-2.5 transition-all duration-300 opacity-0 transform translate-y-2';
+            toast.innerHTML = `<i class="fa-solid fa-circle-info text-blue-500 animate-bounce"></i> <span>${message}</span>`;
             document.body.appendChild(toast);
 
             // Animate transition in
@@ -2072,7 +2325,7 @@
             setTimeout(() => {
                 toast.classList.add('opacity-0', 'translate-y-2');
                 setTimeout(() => toast.remove(), 350);
-            }, 4500);
+            }, 4000);
         }
 
         function captureSnapshot() {
@@ -2108,7 +2361,7 @@
             }
 
             const wrapper = document.createElement('div');
-            wrapper.className = "relative rounded-lg overflow-hidden border border-slate-800 bg-slate-950 aspect-video group shadow-md";
+            wrapper.className = "relative rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-150 dark:bg-slate-950 aspect-video group shadow-md";
 
             wrapper.innerHTML = `
                 <img src="${imgUrl}" class="w-full h-full object-cover">
@@ -2165,8 +2418,8 @@
                 }
                 abLoopEnable.checked = true;
                 abStatusText.textContent = "Active repeating loop";
-                abStatusText.classList.remove('text-slate-500');
-                abStatusText.classList.add('text-emerald-400');
+                abStatusText.classList.remove('text-slate-400', 'dark:text-slate-500');
+                abStatusText.classList.add('text-emerald-600', 'dark:text-emerald-400');
                 
                 // Allow exporting only on local videos
                 if (activePlayerEngine === 'local') {
@@ -2182,8 +2435,8 @@
             pointBVal.textContent = "Not Set";
             abLoopEnable.checked = false;
             abStatusText.textContent = "Inactive";
-            abStatusText.classList.add('text-slate-500');
-            abStatusText.classList.remove('text-emerald-400');
+            abStatusText.classList.add('text-slate-400', 'dark:text-slate-500');
+            abStatusText.classList.remove('text-emerald-600', 'dark:text-emerald-400');
             document.getElementById('clip-exporter-btn').setAttribute('disabled', 'true');
         }
 
@@ -2192,8 +2445,8 @@
                 validateABLoopState();
             } else {
                 abStatusText.textContent = "Inactive";
-                abStatusText.classList.add('text-slate-500');
-                abStatusText.classList.remove('text-emerald-400');
+                abStatusText.classList.add('text-slate-400', 'dark:text-slate-500');
+                abStatusText.classList.remove('text-emerald-600', 'dark:text-emerald-400');
             }
         }
 
@@ -2281,123 +2534,368 @@
             }
         }
 
-        function captureCurrentTimeToAnnotation() {
-            let cur = 0;
+
+        /* ==========================================
+           TEMPORAL NOTES SYSTEM (TIMESTAMP NOTEBOOK)
+           ========================================== */
+
+        // Helper to retrieve live active runtime seconds
+        function getActivePlayerSeconds() {
             if (activePlayerEngine === 'youtube') {
-                if (ytPlayer && ytPlayer.getCurrentTime) cur = ytPlayer.getCurrentTime();
-            } else if (activePlayerEngine === 'youtube_fallback') {
-                showStudioToast("Annotation tracking not active on fallback YouTube frame.");
-                return;
-            } else {
-                cur = mainVideo.currentTime;
+                return (ytPlayer && ytPlayer.getCurrentTime) ? ytPlayer.getCurrentTime() : 0;
             }
-            document.getElementById('annotation-time').value = Math.floor(cur);
+            return mainVideo ? mainVideo.currentTime : 0;
         }
 
-        // Synced SRT / WebVTT file importing parser
-        function importSubtitleFile(event) {
+        // Live capture time ticker loop mapping
+        function updateCapturedTimerBadge() {
+            const displayPill = document.getElementById('captured-timer-pill');
+            const totalSecs = getActivePlayerSeconds();
+            displayPill.textContent = formatMicroTime(totalSecs);
+        }
+
+        function snapVideoCurrentTimestamp() {
+            currentlyCapturedTimestampSeconds = getActivePlayerSeconds();
+            document.getElementById('note-time-display-captured').value = formatMicroTime(currentlyCapturedTimestampSeconds);
+            showStudioToast("Timestamp auto-captured dynamically!");
+        }
+
+        function saveTemporalNote() {
+            const messageText = document.getElementById('note-text-textarea').value.trim();
+            const categoryValue = document.getElementById('note-category-select').value;
+            
+            if (!messageText) {
+                showStudioToast("Please write a message first.");
+                return;
+            }
+
+            // Fallback sync if user forgot to click get current time
+            if (currentlyCapturedTimestampSeconds === 0) {
+                currentlyCapturedTimestampSeconds = getActivePlayerSeconds();
+            }
+
+            const noteObject = {
+                id: Date.now(),
+                time: currentlyCapturedTimestampSeconds,
+                category: categoryValue,
+                text: messageText,
+                videoName: currentVideoIndex !== -1 ? videoList[currentVideoIndex].name : 'unknown'
+            };
+
+            temporalNotes.push(noteObject);
+            // Sort systematically
+            temporalNotes.sort((a, b) => a.time - b.time);
+
+            // Clean inputs
+            document.getElementById('note-text-textarea').value = "";
+            currentlyCapturedTimestampSeconds = 0;
+            document.getElementById('note-time-display-captured').value = "00:00:00.000";
+
+            renderTemporalNotebook();
+            rebuildTimelineMarkers();
+            showStudioToast("Temporal insight saved!");
+        }
+
+        // Rapid capture Keyboard Trigger modal managers
+        function openQuickNoteModal() {
+            // Store target capture state immediately
+            currentlyCapturedTimestampSeconds = getActivePlayerSeconds();
+            document.getElementById('modal-timestamp-pill').textContent = formatMicroTime(currentlyCapturedTimestampSeconds);
+            
+            // Auto pause video context cleanly so user doesn't miss frames
+            if (activePlayerEngine === 'youtube') {
+                if (ytPlayer && ytPlayer.getPlayerState && ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
+                    ytPlayer.pauseVideo();
+                    isVideoPausedByModal = true;
+                }
+            } else {
+                if (!mainVideo.paused) {
+                    mainVideo.pause();
+                    isVideoPausedByModal = true;
+                }
+            }
+
+            document.getElementById('quick-note-modal').classList.remove('hidden');
+            document.getElementById('modal-text-textarea').focus();
+        }
+
+        function closeQuickNoteModal() {
+            document.getElementById('quick-note-modal').classList.add('hidden');
+            document.getElementById('modal-text-textarea').value = "";
+            
+            // Auto resume playback on modal exit if we auto-paused it
+            if (isVideoPausedByModal) {
+                if (activePlayerEngine === 'youtube') {
+                    if (ytPlayer && ytPlayer.playVideo) ytPlayer.playVideo();
+                } else {
+                    mainVideo.play();
+                }
+                isVideoPausedByModal = false;
+            }
+        }
+
+        function saveModalTemporalNote() {
+            const textContent = document.getElementById('modal-text-textarea').value.trim();
+            const category = document.getElementById('modal-category-select').value;
+
+            if (!textContent) {
+                showStudioToast("Note message is required!");
+                return;
+            }
+
+            const noteObject = {
+                id: Date.now(),
+                time: currentlyCapturedTimestampSeconds,
+                category: category,
+                text: textContent,
+                videoName: currentVideoIndex !== -1 ? videoList[currentVideoIndex].name : 'unknown'
+            };
+
+            temporalNotes.push(noteObject);
+            temporalNotes.sort((a, b) => a.time - b.time);
+
+            closeQuickNoteModal();
+            renderTemporalNotebook();
+            rebuildTimelineMarkers();
+            showStudioToast("Rapid note captured successfully!");
+        }
+
+        // Color mapper utility helper
+        function getCategoryStyle(category) {
+            switch (category) {
+                case 'text':
+                    return { bg: 'bg-slate-100 dark:bg-slate-800/80', border: 'border-slate-300 dark:border-slate-700', text: 'text-slate-700 dark:text-slate-300', dotColor: '#64748b', icon: 'fa-file-lines' };
+                case 'todo':
+                    return { bg: 'bg-amber-100/70 dark:bg-amber-950/40', border: 'border-amber-300 dark:border-amber-900/60', text: 'text-amber-700 dark:text-amber-400', dotColor: '#d97706', icon: 'fa-triangle-exclamation' };
+                case 'question':
+                    return { bg: 'bg-blue-100/70 dark:bg-blue-950/40', border: 'border-blue-300 dark:border-blue-900/60', text: 'text-blue-700 dark:text-blue-400', dotColor: '#2563eb', icon: 'fa-circle-question' };
+                case 'highlight':
+                    return { bg: 'bg-emerald-100/70 dark:bg-emerald-950/40', border: 'border-emerald-300 dark:border-emerald-900/60', text: 'text-emerald-700 dark:text-emerald-400', dotColor: '#059669', icon: 'fa-star' };
+                case 'bug':
+                    return { bg: 'bg-red-100/70 dark:bg-red-950/40', border: 'border-red-300 dark:border-red-900/60', text: 'text-red-700 dark:text-red-400', dotColor: '#dc2626', icon: 'fa-circle-exclamation' };
+                case 'scene':
+                    return { bg: 'bg-indigo-100/70 dark:bg-indigo-950/40', border: 'border-indigo-300 dark:border-indigo-900/60', text: 'text-indigo-700 dark:text-indigo-400', dotColor: '#4f46e5', icon: 'fa-clapperboard' };
+                default:
+                    return { bg: 'bg-slate-100 dark:bg-slate-800/80', border: 'border-slate-300 dark:border-slate-700', text: 'text-slate-700 dark:text-slate-300', dotColor: '#64748b', icon: 'fa-bookmark' };
+            }
+        }
+
+        // Redraw list dynamically with matching category cards
+        function renderTemporalNotebook(filteredList = null) {
+            const container = document.getElementById('temporal-notes-container');
+            const targetList = filteredList !== null ? filteredList : temporalNotes;
+
+            if (targetList.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-16 text-slate-400 dark:text-slate-500 font-mono text-xs">
+                        <i class="fa-solid fa-book-bookmark text-3xl mb-3 text-slate-300 dark:text-slate-700 block"></i>
+                        No matching temporal notes found. Capture insights using 'Note' dashboard triggers.
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = "";
+            targetList.forEach(note => {
+                const styles = getCategoryStyle(note.category);
+                const wrapper = document.createElement('div');
+                wrapper.className = `p-3 rounded-xl border ${styles.bg} ${styles.border} shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 transition-all duration-300`;
+                
+                wrapper.innerHTML = `
+                    <div class="flex items-start gap-2.5 min-w-0">
+                        <button onclick="seekToSeconds(${note.time})" class="px-2 py-1 bg-slate-200 dark:bg-slate-900 hover:bg-blue-600 hover:text-white rounded-lg border border-slate-300 dark:border-slate-700/80 font-mono text-xs font-extrabold text-blue-600 dark:text-blue-400 transition flex items-center gap-1 flex-shrink-0" title="Jump to timestamp">
+                            <i class="fa-solid fa-circle-play text-[10px]"></i>
+                            <span>${formatMicroTime(note.time, false)}</span>
+                        </button>
+                        <div class="min-w-0">
+                            <p class="text-xs font-semibold text-slate-850 dark:text-slate-100 leading-tight">${note.text}</p>
+                            <span class="text-[9px] font-bold uppercase tracking-wider ${styles.text} flex items-center gap-1 mt-1">
+                                <i class="fa-solid ${styles.icon}"></i> ${note.category}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 self-end sm:self-center">
+                        <button onclick="deleteTemporalNote(${note.id})" class="p-1.5 text-slate-400 hover:text-red-500 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800/80 transition" title="Delete Note">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(wrapper);
+            });
+        }
+
+        // Multi-tier Dynamic Filtering
+        function filterTemporalNotes() {
+            const searchQuery = document.getElementById('note-search-input').value.toLowerCase().trim();
+            const categoryFilter = document.getElementById('note-category-filter').value;
+
+            const filtered = temporalNotes.filter(note => {
+                const matchesSearch = note.text.toLowerCase().includes(searchQuery) || note.category.toLowerCase().includes(searchQuery);
+                const matchesCategory = categoryFilter === 'all' || note.category === categoryFilter;
+                return matchesSearch && matchesCategory;
+            });
+
+            renderTemporalNotebook(filtered);
+        }
+
+        function deleteTemporalNote(id) {
+            temporalNotes = temporalNotes.filter(note => note.id !== id);
+            renderTemporalNotebook();
+            rebuildTimelineMarkers();
+            showStudioToast("Temporal note removed.");
+        }
+
+        // Render Colored Dynamic Dot Markers under the Player Progress Seek Bar
+        function rebuildTimelineMarkers() {
+            const markersBar = document.getElementById('timeline-markers-bar');
+            markersBar.innerHTML = "";
+
+            let totalDuration = 0;
+            if (activePlayerEngine === 'youtube') {
+                if (ytPlayer && ytPlayer.getDuration) totalDuration = ytPlayer.getDuration() || 0;
+            } else {
+                totalDuration = mainVideo.duration || 0;
+            }
+
+            if (totalDuration === 0) return; // Meta elements not loaded yet
+
+            // Only display pins matching the active video being evaluated
+            const currentVideoName = currentVideoIndex !== -1 ? videoList[currentVideoIndex].name : 'unknown';
+            const relevantNotes = temporalNotes.filter(n => n.videoName === currentVideoName);
+
+            relevantNotes.forEach(note => {
+                const percentage = (note.time / totalDuration) * 100;
+                if (percentage < 0 || percentage > 100) return;
+
+                const styles = getCategoryStyle(note.category);
+                const pin = document.createElement('div');
+                pin.className = "timeline-pin absolute top-1/2 w-2.5 h-2.5 rounded-full border border-white dark:border-slate-900 cursor-pointer shadow-lg";
+                pin.style.left = `${percentage}%`;
+                pin.style.backgroundColor = styles.dotColor;
+                pin.title = `[${formatTime(note.time)}] ${note.text}`;
+                
+                // Jump trigger click mapping
+                pin.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    seekToSeconds(note.time);
+                    showStudioToast(`Jumped to note: "${note.text}"`);
+                });
+
+                markersBar.appendChild(pin);
+            });
+        }
+
+        // Export sub-menus toggle
+        function toggleExportMenu(event) {
+            event.stopPropagation();
+            const menu = document.getElementById('export-dropdown-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        document.addEventListener('click', () => {
+            document.getElementById('export-dropdown-menu').classList.add('hidden');
+        });
+
+        // Backup and Restore Note JSON
+        function importTemporalBackup(event) {
             const file = event.target.files[0];
             if (!file) return;
 
             const reader = new FileReader();
             reader.onload = function(e) {
-                const text = e.target.result;
-                parseSubtitleFile(text);
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (Array.isArray(parsed)) {
+                        temporalNotes = parsed;
+                        renderTemporalNotebook();
+                        rebuildTimelineMarkers();
+                        showStudioToast("Timestamp Notebook backup imported!");
+                    } else {
+                        showStudioToast("Invalid backup file architecture.");
+                    }
+                } catch (err) {
+                    showStudioToast("Error reading backup file.");
+                }
             };
             reader.readAsText(file);
         }
 
-        function parseSubtitleFile(content) {
-            annotations = []; // Clear existing
-            
-            const lines = content.replace(/\r/g, '').split('\n');
-            let tempText = [];
-            let tempTime = null;
-
-            for (let i = 0; i < lines.length; i++) {
-                const line = lines[i].trim();
-                
-                if (line.includes('-->')) {
-                    const parts = line.split('-->');
-                    const startStr = parts[0].trim();
-                    tempTime = parseTimeToSeconds(startStr);
-                } else if (line === "") {
-                    if (tempTime !== null && tempText.length > 0) {
-                        annotations.push({
-                            id: Date.now() + Math.random(),
-                            text: tempText.join(' '),
-                            time: tempTime
-                        });
-                        tempText = [];
-                        tempTime = null;
-                    }
-                } else if (isNaN(line)) {
-                    tempText.push(line);
-                }
-            }
-
-            if (tempTime !== null && tempText.length > 0) {
-                annotations.push({
-                    id: Date.now() + Math.random(),
-                    text: tempText.join(' '),
-                    time: tempTime
-                });
-            }
-
-            annotations.sort((a, b) => a.time - b.time);
-            renderAnnotationsList();
-            showStudioToast("Subtitle file imported and synchronized successfully!");
-        }
-
-        function parseTimeToSeconds(timeStr) {
-            const parts = timeStr.replace(',', '.').split(':');
-            let secs = 0;
-            if (parts.length === 3) {
-                secs += parseFloat(parts[0]) * 3600; // HH
-                secs += parseFloat(parts[1]) * 60;   // MM
-                secs += parseFloat(parts[2]);        // SS.mmm
-            } else if (parts.length === 2) {
-                secs += parseFloat(parts[0]) * 60;   // MM
-                secs += parseFloat(parts[1]);        // SS.mmm
-            }
-            return secs;
-        }
-
-        // WebVTT formatted text exporter download generator
-        function exportSubtitlesAsVTT() {
-            if (annotations.length === 0) {
-                showStudioToast("No active subtitles to export. Create some annotations first!");
+        // Multi-Format Exporter System Engine (Supports JSON, MD, TXT, CSV, WebVTT)
+        function exportTemporalNotes(format) {
+            if (temporalNotes.length === 0) {
+                showStudioToast("Notebook is empty. Populate notes before exporting.");
                 return;
             }
 
-            let vttOutput = "WEBVTT\n\n";
-            annotations.forEach((note, index) => {
-                const startSec = note.time;
-                const endSec = note.time + 3.0; // 3 second default duration window
-                
-                vttOutput += `${index + 1}\n`;
-                vttOutput += `${formatVTTTime(startSec)} --> ${formatVTTTime(endSec)}\n`;
-                vttOutput += `${note.text}\n\n`;
-            });
+            let fileContent = "";
+            let fileType = "text/plain";
+            let fileExtension = "txt";
 
-            const blob = new Blob([vttOutput], { type: 'text/vtt;charset=utf-8' });
+            switch (format) {
+                case 'json':
+                    fileContent = JSON.stringify(temporalNotes, null, 2);
+                    fileType = "application/json";
+                    fileExtension = "json";
+                    break;
+                case 'md':
+                    fileContent = `# VividPlayer Pro Temporal Notes Workspace\n\nExported on: ${new Date().toLocaleString()}\n\n`;
+                    temporalNotes.forEach((n, idx) => {
+                        fileContent += `### ${idx + 1}. [${formatMicroTime(n.time)}] - ${n.category.toUpperCase()}\n`;
+                        fileContent += `* **Video Source:** ${n.videoName}\n`;
+                        fileContent += `* **Insight message:** ${n.text}\n\n`;
+                    });
+                    fileType = "text/markdown";
+                    fileExtension = "md";
+                    break;
+                case 'txt':
+                    fileContent = `VIVIDPLAYER PRO NOTEBOOK REPORT\n===============================\n\n`;
+                    temporalNotes.forEach((n, idx) => {
+                        fileContent += `[${formatMicroTime(n.time)}] [${n.category}] - ${n.text} (Source: ${n.videoName})\n`;
+                    });
+                    fileType = "text/plain";
+                    fileExtension = "txt";
+                    break;
+                case 'csv':
+                    fileContent = "Index,Timestamp,Category,Note Message,Source Media Name\n";
+                    temporalNotes.forEach((n, idx) => {
+                        // Sanitize string quote structures safely
+                        const cleanMsg = n.text.replace(/"/g, '""');
+                        const cleanMedia = n.videoName.replace(/"/g, '""');
+                        fileContent += `${idx + 1},"${formatMicroTime(n.time)}","${n.category}","${cleanMsg}","${cleanMedia}"\n`;
+                    });
+                    fileType = "text/csv";
+                    fileExtension = "csv";
+                    break;
+                case 'vtt':
+                    fileContent = "WEBVTT\n\n";
+                    temporalNotes.forEach((n, idx) => {
+                        const start = formatVTTTime(n.time);
+                        const end = formatVTTTime(n.time + 3.0); // Show subtitle on frame for 3s
+                        fileContent += `${idx + 1}\n${start} --> ${end}\n[${n.category.toUpperCase()}] ${n.text}\n\n`;
+                    });
+                    fileType = "text/vtt";
+                    fileExtension = "vtt";
+                    break;
+            }
+
+            const blob = new Blob([fileContent], { type: `${fileType};charset=utf-8` });
             const url = URL.createObjectURL(blob);
             
-            const a = document.createElement('a');
-            a.style.display = 'none';
-            a.href = url;
-            a.download = `VividPlayer-Subtitles-${Date.now()}.vtt`;
-            document.body.appendChild(a);
-            a.click();
+            const downloader = document.createElement('a');
+            downloader.style.display = 'none';
+            downloader.href = url;
+            downloader.download = `VividPlayer-Studio-Notes-${Date.now()}.${fileExtension}`;
+            document.body.appendChild(downloader);
+            downloader.click();
             
             setTimeout(() => {
-                document.body.removeChild(a);
+                document.body.removeChild(downloader);
                 URL.revokeObjectURL(url);
             }, 100);
 
-            showStudioToast("Subtitle VTT file exported successfully!");
+            showStudioToast(`Exported successfully as .${fileExtension.toUpperCase()}!`);
         }
 
+        // WebVTT formatted timestamp helper
         function formatVTTTime(secs) {
             const h = Math.floor(secs / 3600);
             const m = Math.floor((secs % 3600) / 60);
@@ -2408,54 +2906,20 @@
             return `${pad(h, 2)}:${pad(m, 2)}:${pad(s, 2)}.${pad(ms, 3)}`;
         }
 
-        function addNewAnnotation() {
-            const text = document.getElementById('annotation-text').value.trim();
-            const time = parseFloat(document.getElementById('annotation-time').value);
+        // High fidelity millisecond stopwatch formatter
+        function formatMicroTime(secondsInput, includeMs = true) {
+            if (isNaN(secondsInput)) return "00:00:00.000";
+            const h = Math.floor(secondsInput / 3600);
+            const m = Math.floor((secondsInput % 3600) / 60);
+            const s = Math.floor(secondsInput % 60);
+            const ms = Math.round((secondsInput % 1) * 1000);
 
-            if (text === "" || isNaN(time)) return;
-
-            const note = {
-                id: Date.now(),
-                text: text,
-                time: time
-            };
-
-            annotations.push(note);
-            annotations.sort((a, b) => a.time - b.time);
-
-            document.getElementById('annotation-text').value = "";
-            renderAnnotationsList();
-        }
-
-        function renderAnnotationsList() {
-            const box = document.getElementById('annotation-list-box');
-            if (annotations.length === 0) {
-                box.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">No custom annotations created. Set one up to see it displayed!</p>`;
-                return;
+            const pad = (num, size) => ('000' + num).slice(-size);
+            let response = `${pad(h, 2)}:${pad(m, 2)}:${pad(s, 2)}`;
+            if (includeMs) {
+                response += `.${pad(ms, 3)}`;
             }
-
-            box.innerHTML = "";
-            annotations.forEach(note => {
-                const element = document.createElement('div');
-                element.className = "flex items-center justify-between gap-2 p-2 mb-1.5 bg-slate-900 border border-slate-800 rounded-lg text-xs";
-                element.innerHTML = `
-                    <div class="flex items-center gap-2">
-                        <button onclick="seekToSeconds(${note.time})" class="px-1.5 py-0.5 bg-blue-900/40 text-blue-400 border border-blue-500/20 rounded font-mono font-bold" title="Jump to point">
-                            ${formatTime(note.time)}
-                        </button>
-                        <span class="text-slate-200 font-medium truncate max-w-[150px]">${note.text}</span>
-                    </div>
-                    <button onclick="removeAnnotation(${note.id})" class="text-red-400 hover:text-red-300">
-                        <i class="fa-solid fa-trash-can"></i>
-                    </button>
-                `;
-                box.appendChild(element);
-            });
-        }
-
-        function removeAnnotation(id) {
-            annotations = annotations.filter(note => note.id !== id);
-            renderAnnotationsList();
+            return response;
         }
 
         function seekToSeconds(sec) {
@@ -2468,17 +2932,10 @@
             }
         }
 
-        function handleAnnotationsTrigger(currentTime) {
-            const overlay = document.getElementById('live-subtitle-overlay');
-            const activeNote = annotations.find(note => currentTime >= note.time && currentTime <= (note.time + 3));
 
-            if (activeNote) {
-                overlay.textContent = activeNote.text;
-                overlay.classList.remove('hidden');
-            } else {
-                overlay.classList.add('hidden');
-            }
-        }
+        /* ==========================================
+           HISTORICAL PLAYLIST & GENERAL UTILS
+           ========================================== */
 
         function updatePlaylistUI() {
             const container = document.getElementById('playlist-container');
@@ -2500,25 +2957,25 @@
             if (!container) return;
             container.innerHTML = "";
             videoList.forEach((item, idx) => {
-                const activeStyle = idx === currentVideoIndex ? 'border-blue-500 bg-blue-950/20' : 'border-slate-800 bg-slate-950/40 hover:bg-slate-900/50';
-                const pillIcon = item.isYouTube ? '<span class="text-[9px] font-bold bg-red-900/60 text-red-400 px-1.5 py-0.5 rounded border border-red-500/20">YouTube</span>' : '<span class="text-[9px] font-bold bg-indigo-900/60 text-indigo-400 px-1.5 py-0.5 rounded border border-indigo-500/20 font-sans">Local File</span>';
+                const activeStyle = idx === currentVideoIndex ? 'border-blue-500 bg-blue-50 dark:bg-blue-950/20' : 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-950/40 hover:bg-slate-100 dark:hover:bg-slate-900/50';
+                const pillIcon = item.isYouTube ? '<span class="text-[9px] font-bold bg-red-100 dark:bg-red-900/60 text-red-600 dark:text-red-400 px-1.5 py-0.5 rounded border border-red-200 dark:border-red-500/20">YouTube</span>' : '<span class="text-[9px] font-bold bg-indigo-100 dark:bg-indigo-900/60 text-indigo-600 dark:text-indigo-400 px-1.5 py-0.5 rounded border border-indigo-200 dark:border-indigo-500/20 font-sans">Local File</span>';
                 
                 const element = document.createElement('div');
                 element.className = `flex items-center justify-between gap-3 p-2.5 rounded-xl border transition cursor-pointer ${activeStyle}`;
                 element.setAttribute('onclick', `selectPlaylistItem(${idx})`);
                 element.innerHTML = `
                     <div class="flex items-center gap-2.5 min-w-0 flex-grow">
-                        <div class="w-10 h-10 bg-slate-900 border border-slate-800 flex items-center justify-center rounded-lg text-blue-400 flex-shrink-0">
-                            <i class="fa-solid fa-play text-xs ${idx === currentVideoIndex ? 'animate-pulse text-indigo-400' : ''}"></i>
+                        <div class="w-10 h-10 bg-slate-150 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-center rounded-lg text-blue-500 dark:text-blue-400 flex-shrink-0">
+                            <i class="fa-solid fa-play text-xs ${idx === currentVideoIndex ? 'animate-pulse text-indigo-500 dark:text-indigo-400' : ''}"></i>
                         </div>
                         <div class="min-w-0">
-                            <p class="text-xs font-bold text-slate-200 truncate pr-2">${item.name}</p>
+                            <p class="text-xs font-bold text-slate-800 dark:text-slate-200 truncate pr-2">${item.name}</p>
                             <div class="flex items-center gap-1.5 mt-0.5">
                                 ${pillIcon}
                             </div>
                         </div>
                     </div>
-                    <button onclick="event.stopPropagation(); removePlaylistItem(${idx})" class="p-1 text-slate-500 hover:text-red-400 rounded transition flex-shrink-0" title="Delete from list">
+                    <button onclick="event.stopPropagation(); removePlaylistItem(${idx})" class="p-1 text-slate-500 hover:text-red-500 rounded transition flex-shrink-0" title="Delete from list">
                         <i class="fa-solid fa-xmark"></i>
                     </button>
                 `;

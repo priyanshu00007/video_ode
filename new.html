@@ -1,0 +1,2589 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VividPlayer Pro - Ultimate Video Studio</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons for modern Player UI -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Custom scrollbar for premium theme */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #1d4ed8;
+        }
+        /* Custom Range Slider styling for polished look */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: #334155;
+            border-radius: 9999px;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 14px;
+            width: 14px;
+            border-radius: 50%;
+            background: #3b82f6;
+            transition: transform 0.1s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.3);
+            background: #60a5fa;
+        }
+        /* Video aspect styles */
+        .aspect-16-9 { aspect-ratio: 16/9; object-fit: contain; }
+        .aspect-4-3 { aspect-ratio: 4/3; object-fit: contain; }
+        .aspect-21-9 { aspect-ratio: 21/9; object-fit: contain; }
+        .aspect-stretch { aspect-ratio: unset; object-fit: fill; width: 100%; height: 100%; }
+        .aspect-zoom { aspect-ratio: unset; object-fit: cover; width: 100%; height: 100%; }
+        .aspect-fit { aspect-ratio: unset; object-fit: contain; width: 100%; height: 100%; }
+
+        /* Smooth double tap ripple frames */
+        @keyframes ripple-left {
+            0% { transform: scale(0.8) translateX(20px); opacity: 0; }
+            50% { opacity: 0.45; }
+            100% { transform: scale(1.2) translateX(-40px); opacity: 0; }
+        }
+        @keyframes ripple-right {
+            0% { transform: scale(0.8) translateX(-20px); opacity: 0; }
+            50% { opacity: 0.45; }
+            100% { transform: scale(1.2) translateX(40px); opacity: 0; }
+        }
+        .ripple-active-left {
+            animation: ripple-left 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+        .ripple-active-right {
+            animation: ripple-right 0.6s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+        }
+
+        /* Maximized / Theater Mode Simulated Fullscreen CSS Fallback */
+        .simulated-fullscreen {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            z-index: 9999 !important;
+            border-radius: 0 !important;
+            max-width: none !important;
+            max-height: none !important;
+            border: none !important;
+        }
+
+        /* Ambilight Cinema Dynamic Backlight Container */
+        #ambilight-backdrop {
+            position: absolute;
+            top: -10%;
+            left: -10%;
+            width: 120%;
+            height: 120%;
+            filter: blur(80px) opacity(0.55);
+            z-index: -1;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-blue-600 selection:text-white relative overflow-x-hidden">
+
+    <!-- Header Navigation Bar -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-xl shadow-lg shadow-blue-500/20">
+                    <i class="fa-solid fa-wand-magic-sparkles text-xl text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-blue-400 to-indigo-300 bg-clip-text text-transparent">VIVIDPLAYER PRO</h1>
+                    <p class="text-xs text-slate-400 font-medium">Supreme Web Cinematic Studio & Audio Booster</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <!-- Ambilight Toggle Switch in Header -->
+                <button id="toggle-ambilight-btn" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-xs font-semibold text-slate-300 flex items-center gap-1.5 transition border border-slate-700" title="Toggle real-time screen-sync ambient glow">
+                    <i class="fa-solid fa-lightbulb text-amber-400"></i>
+                    <span>Ambient Glow: <span id="ambilight-status-label" class="text-emerald-400">ON</span></span>
+                </button>
+
+                <!-- Main Upload Button -->
+                <label for="video-file-input" class="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white rounded-lg font-semibold text-sm cursor-pointer transition shadow-lg shadow-blue-600/20">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>Upload Video</span>
+                </label>
+                <input type="file" id="video-file-input" accept="video/*" class="hidden">
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-6 relative z-10">
+        
+        <!-- Left Side: Custom Video Player & Direct Controls (8 Columns) -->
+        <div class="lg:col-span-8 flex flex-col gap-4">
+            
+            <!-- Video Stage Area with Ambient Glow Backend Canvas -->
+            <div class="relative bg-black rounded-2xl overflow-visible shadow-2xl group border border-slate-800 select-none" id="video-stage">
+                
+                <!-- Hidden Canvas capturing video frames to generate dynamic background glow colors -->
+                <canvas id="ambilight-backdrop" class="rounded-2xl"></canvas>
+
+                <!-- Interactive Gesture Zones for Double Click Skip -->
+                <div class="absolute inset-y-0 left-0 w-[30%] z-20 cursor-pointer" id="gesture-zone-left" title="Double click to Rewind 10s"></div>
+                <div class="absolute inset-y-0 right-0 w-[30%] z-20 cursor-pointer" id="gesture-zone-right" title="Double click to Fast-Forward 10s"></div>
+
+                <!-- Animated Double Tap Wave Overlay (Left) -->
+                <div id="skip-ripple-left" class="absolute left-0 top-0 bottom-0 w-1/3 bg-gradient-to-r from-blue-600/20 to-transparent flex flex-col items-center justify-center opacity-0 pointer-events-none z-30 transition-all duration-300 rounded-l-2xl">
+                    <div class="bg-blue-600/90 p-4 rounded-full text-white shadow-lg text-center">
+                        <i class="fa-solid fa-backward text-2xl animate-ping"></i>
+                        <span class="block text-xs font-bold font-mono mt-1">-10 SEC</span>
+                    </div>
+                </div>
+
+                <!-- Animated Double Tap Wave Overlay (Right) -->
+                <div id="skip-ripple-right" class="absolute right-0 top-0 bottom-0 w-1/3 bg-gradient-to-l from-indigo-600/20 to-transparent flex flex-col items-center justify-center opacity-0 pointer-events-none z-30 transition-all duration-300 rounded-r-2xl">
+                    <div class="bg-indigo-600/90 p-4 rounded-full text-white shadow-lg text-center">
+                        <i class="fa-solid fa-forward text-2xl animate-ping"></i>
+                        <span class="block text-xs font-bold font-mono mt-1">+10 SEC</span>
+                    </div>
+                </div>
+
+                <div class="relative w-full h-full aspect-16-9 mx-auto overflow-hidden rounded-2xl">
+                    <!-- Main HTML5 Video Element -->
+                    <video id="main-video" class="w-full h-full object-contain transition-transform duration-100 origin-center" preload="auto" crossOrigin="anonymous">
+                        <source src="" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                    
+                    <!-- YouTube Player Frame Wrapper (Loaded dynamically using Iframe API) -->
+                    <div id="youtube-player" class="absolute inset-0 w-full h-full hidden bg-black"></div>
+                </div>
+
+                <!-- Real-Time "Stats for Nerds" Diagnostics Console Panel -->
+                <div id="nerd-stats-panel" class="absolute top-4 left-4 bg-slate-950/90 border border-slate-700/80 rounded-xl p-3 text-[10px] font-mono text-cyan-400 z-30 max-w-[240px] pointer-events-none hidden shadow-2xl backdrop-blur-md">
+                    <div class="border-b border-slate-800 pb-1.5 mb-1.5 flex justify-between items-center text-[11px] text-white font-bold">
+                        <span><i class="fa-solid fa-circle-info text-blue-400"></i> DIAGNOSTICS</span>
+                        <span class="text-[9px] bg-red-600/20 px-1 py-0.5 rounded text-red-400">LIVE</span>
+                    </div>
+                    <div class="flex flex-col gap-1 text-slate-300">
+                        <div class="flex justify-between"><span>Source Engine:</span><span id="nerd-engine" class="text-cyan-300">HTML5</span></div>
+                        <div class="flex justify-between"><span>Source Res:</span><span id="nerd-res" class="text-cyan-300">0 x 0</span></div>
+                        <div class="flex justify-between"><span>Buffered:</span><span id="nerd-buffer" class="text-cyan-300">0s</span></div>
+                        <div class="flex justify-between"><span>Speed multiplier:</span><span id="nerd-speed" class="text-cyan-300">1.0x</span></div>
+                        <div class="flex justify-between"><span>Boost volume:</span><span id="nerd-boost" class="text-cyan-300">100%</span></div>
+                        <div class="flex justify-between"><span>Active filters:</span><span id="nerd-filters" class="text-cyan-300 truncate max-w-[120px]">None</span></div>
+                    </div>
+                </div>
+
+                <!-- Huge Middle Play/Pause Flash Overlay -->
+                <div id="play-flash-overlay" class="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 pointer-events-none transition-all duration-300 z-10">
+                    <div class="w-20 h-20 bg-blue-600/90 text-white rounded-full flex items-center justify-center transform scale-75 transition-all duration-300 shadow-xl shadow-blue-500/30" id="flash-icon-box">
+                        <i class="fa-solid fa-play text-3xl ml-1" id="flash-icon"></i>
+                    </div>
+                </div>
+
+                <!-- Custom Elegant Video Controls Overlay -->
+                <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-slate-950 via-slate-900/95 to-transparent pt-12 p-4 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity duration-300 z-30" id="custom-controls-container">
+                    
+                    <!-- Progress / Seekbar & Time Stamp Overlay on hover -->
+                    <div class="relative group/progress mb-4">
+                        <div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-slate-900 border border-slate-700 px-2 py-1 rounded text-[11px] font-mono text-blue-400 opacity-0 group-hover/progress:opacity-100 transition pointer-events-none shadow-md" id="progress-tooltip">
+                            0:00
+                        </div>
+                        <input type="range" id="seek-slider" min="0" max="100" value="0" step="0.05" class="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-500">
+                        <!-- Buffering Track visual overlay -->
+                        <div class="absolute top-1/2 left-0 h-1 bg-blue-500/30 rounded-full -translate-y-1/2 pointer-events-none transition-all duration-100" id="buffered-bar" style="width: 0%"></div>
+                    </div>
+
+                    <!-- Button Grid & Settings Row -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 text-slate-200">
+                        
+                        <!-- Left Control Buttons -->
+                        <div class="flex items-center gap-3">
+                            <!-- Play/Pause Button -->
+                            <button id="play-pause-btn" class="p-2.5 hover:bg-slate-800 rounded-lg text-white transition hover:text-blue-400" title="Play / Pause (Spacebar)">
+                                <i class="fa-solid fa-play text-lg"></i>
+                            </button>
+
+                            <!-- Rewind 10s -->
+                            <button id="rewind-btn" class="p-2 hover:bg-slate-800 rounded-lg transition hover:text-blue-400" title="Rewind 10 Seconds (Left Arrow)">
+                                <i class="fa-solid fa-backward-step"></i>
+                            </button>
+
+                            <!-- Forward 10s -->
+                            <button id="forward-btn" class="p-2 hover:bg-slate-800 rounded-lg transition hover:text-blue-400" title="Fast Forward 10 Seconds (Right Arrow)">
+                                <i class="fa-solid fa-forward-step"></i>
+                            </button>
+
+                            <!-- Frame Prev -->
+                            <button id="frame-prev-btn" class="p-2 hover:bg-slate-800 rounded-lg transition text-slate-400 hover:text-blue-400 text-xs font-bold" title="Previous Frame (,)">
+                                <i class="fa-solid fa-chevron-left mr-0.5"></i>FRM
+                            </button>
+
+                            <!-- Frame Next -->
+                            <button id="frame-next-btn" class="p-2 hover:bg-slate-800 rounded-lg transition text-slate-400 hover:text-blue-400 text-xs font-bold" title="Next Frame (.)">
+                                FRM<i class="fa-solid fa-chevron-right ml-0.5"></i>
+                            </button>
+
+                            <!-- Timing Counters -->
+                            <div class="text-xs font-mono text-slate-300 select-none bg-slate-950/60 px-2 py-1 rounded-md border border-slate-800">
+                                <span id="current-time-display">00:00</span>
+                                <span class="text-slate-500">/</span>
+                                <span id="duration-display">00:00</span>
+                            </div>
+                        </div>
+
+                        <!-- Right Control Buttons & Advanced Adjusters -->
+                        <div class="flex items-center gap-2.5">
+                            
+                            <!-- Stats for Nerds Display Toggle -->
+                            <button id="toggle-nerd-stats-btn" class="p-2 hover:bg-slate-800 rounded-lg transition text-slate-400 hover:text-cyan-400" title="Toggle Stats for Nerds Console">
+                                <i class="fa-solid fa-circle-nodes"></i>
+                            </button>
+
+                            <!-- Dynamic Volume Controller (Supports Boost!) -->
+                            <div class="flex items-center gap-2 group/volume relative bg-slate-950/60 px-2 py-1.5 rounded-lg border border-slate-800">
+                                <button id="mute-btn" class="p-1 hover:text-blue-400 transition" title="Mute/Unmute (M)">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                                <!-- Multiplier Level display -->
+                                <span class="text-[10px] font-bold text-emerald-400" id="amp-pill">100%</span>
+                                <input type="range" id="volume-slider" min="0" max="4" step="0.05" value="1" class="w-16 h-1 bg-slate-700 accent-blue-500" title="Volume Slider (Supports up to 400% Super-Boost!)">
+                            </div>
+
+                            <!-- Picture in Picture -->
+                            <button id="pip-btn" class="p-2 hover:bg-slate-800 rounded-lg transition hover:text-blue-400" title="Picture in Picture">
+                                <i class="fa-solid fa-square-rss"></i>
+                            </button>
+
+                            <!-- Loop Button -->
+                            <button id="loop-btn" class="p-2 hover:bg-slate-800 rounded-lg transition text-slate-400 hover:text-blue-400" title="Toggle Loop (L)">
+                                <i class="fa-solid fa-repeat"></i>
+                            </button>
+
+                            <!-- Screenshot Snap -->
+                            <button id="snapshot-btn" class="p-2 hover:bg-slate-800 rounded-lg transition hover:text-emerald-400" title="Take Video Frame Capture (S)">
+                                <i class="fa-solid fa-camera"></i>
+                            </button>
+
+                            <!-- Full Screen Toggle -->
+                            <button id="fullscreen-btn" class="p-2.5 hover:bg-slate-800 rounded-lg text-white transition hover:text-blue-400" title="Fullscreen (F / Double Click Video)">
+                                <i class="fa-solid fa-expand text-base"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Initial State Upload Request Cover -->
+                <div id="upload-overlay-cover" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/95 z-40 p-6 text-center border-2 border-dashed border-slate-800 rounded-2xl transition-all duration-300">
+                    <div class="w-20 h-20 bg-slate-900 rounded-full flex items-center justify-center mb-4 border border-slate-800 shadow-inner">
+                        <i class="fa-solid fa-film text-3xl text-blue-500 animate-pulse"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">No Active Stream</h3>
+                    <p class="text-sm text-slate-400 max-w-sm mb-6">Upload your own video file locally or enter a YouTube URL in the upload tray to launch our advanced high resolution cinematic pipeline.</p>
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <button onclick="document.getElementById('video-file-input').click()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 rounded-lg text-sm font-bold shadow-lg shadow-blue-500/20 transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-plus"></i> Upload Local File
+                        </button>
+                    </div>
+                    <div class="text-[11px] text-slate-500 mt-6 font-mono">Secure streaming. YouTube links played cleanly without external redirect trackers</div>
+                </div>
+
+                <!-- Custom Live Watermark annotation/subtitles element -->
+                <div id="live-subtitle-overlay" class="absolute bottom-20 left-1/2 -translate-x-1/2 text-center bg-black/80 px-4 py-1.5 rounded-lg text-sm md:text-base font-semibold text-amber-300 border border-slate-800 max-w-xl pointer-events-none transition duration-150 z-20 hidden">
+                    Live Annotation Active
+                </div>
+            </div>
+
+            <!-- Instant Actions Tray under the Video Player -->
+            <div class="bg-slate-900 rounded-xl p-4 border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="text-xs bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 font-bold px-2 py-1 rounded">
+                        Active Stream Info
+                    </div>
+                    <span id="current-video-title" class="text-sm font-semibold text-slate-200 truncate max-w-xs md:max-w-md">No file uploaded</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-xs text-slate-400">Audio Boost Status:</span>
+                    <span id="audio-boost-indicator" class="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">Normal Level (1x)</span>
+                </div>
+            </div>
+
+            <!-- Advanced Control Panel (Tab-Based settings) -->
+            <div class="bg-slate-900 rounded-2xl border border-slate-800 overflow-hidden flex flex-col">
+                <div class="flex border-b border-slate-800 bg-slate-950/50 overflow-x-auto">
+                    <button class="px-5 py-3 text-sm font-bold text-blue-400 border-b-2 border-blue-500 whitespace-nowrap transition-colors" onclick="switchControlTab(event, 'video-effects-tab')">
+                        <i class="fa-solid fa-sliders mr-1.5"></i> Filters & AI Upscale
+                    </button>
+                    <button class="px-5 py-3 text-sm font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap transition-colors" onclick="switchControlTab(event, 'audio-equalizer-tab')">
+                        <i class="fa-solid fa-music mr-1.5"></i> Audio Visualizer & EQ
+                    </button>
+                    <button class="px-5 py-3 text-sm font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap transition-colors" onclick="switchControlTab(event, 'annotations-tab')">
+                        <i class="fa-solid fa-closed-captioning mr-1.5"></i> Subtitle Studio
+                    </button>
+                    <button class="px-5 py-3 text-sm font-semibold text-slate-400 hover:text-slate-200 whitespace-nowrap transition-colors" onclick="switchControlTab(event, 'ab-looping-tab')">
+                        <i class="fa-solid fa-repeat mr-1.5"></i> Looper & Clipper
+                    </button>
+                </div>
+
+                <!-- Tab Contents -->
+                <div class="p-6">
+                    
+                    <!-- Tab 1: Video Filters & Effects & Simulated AI Upscale -->
+                    <div id="video-effects-tab" class="control-tab-content block">
+                        <div id="yt-filters-warning" class="hidden mb-4 p-3 bg-amber-950/40 border border-amber-800/60 rounded-xl text-xs text-amber-300">
+                            <i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Note: Canvas-based AI 4K scaling and advanced pixel overlays are restricted on YouTube video feeds due to standard cross-origin security rules (CORS). Upload local media files to unlock full filter capabilities.
+                        </div>
+
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 pb-6 border-b border-slate-800">
+                            <div>
+                                <h4 class="text-sm font-bold uppercase tracking-wider text-slate-400">Post-Process Video Filters</h4>
+                                <p class="text-xs text-slate-500 mt-0.5">Optimize contrast, brightness, and color saturation elements.</p>
+                            </div>
+                            
+                            <div class="flex flex-wrap items-center gap-3">
+                                <!-- Reset Filters Action Button -->
+                                <button id="reset-filters-btn" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 active:bg-slate-900 text-slate-300 hover:text-white rounded-xl text-xs font-semibold border border-slate-700 transition flex items-center gap-1.5" title="Restore default settings">
+                                    <i class="fa-solid fa-arrow-rotate-left text-blue-400"></i>
+                                    <span>Reset Filters</span>
+                                </button>
+
+                                <!-- Premium AI Enhancement Toggle -->
+                                <div class="flex items-center gap-3 bg-slate-950/80 px-4 py-2 rounded-xl border border-blue-500/30">
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                                            <i class="fa-solid fa-wand-magic-sparkles text-blue-400"></i> AI 4K Upscaler Sim
+                                        </span>
+                                        <span class="text-[10px] text-slate-400">Fidelity & Contrast Enhance</span>
+                                    </div>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="ai-upscaler-toggle" class="sr-only peer">
+                                        <div class="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <!-- Brightness -->
+                            <div class="flex flex-col gap-1.5">
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-slate-300 font-medium">Brightness</span>
+                                    <span id="brightness-val" class="font-bold text-blue-400 font-mono">100%</span>
+                                </div>
+                                <input type="range" id="filter-brightness" min="0" max="250" value="100" class="w-full h-1 bg-slate-800 accent-blue-500">
+                            </div>
+                            <!-- Contrast -->
+                            <div class="flex flex-col gap-1.5">
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-slate-300 font-medium">Contrast</span>
+                                    <span id="contrast-val" class="font-bold text-blue-400 font-mono">100%</span>
+                                </div>
+                                <input type="range" id="filter-contrast" min="0" max="250" value="100" class="w-full h-1 bg-slate-800 accent-blue-500">
+                            </div>
+                            <!-- Saturation -->
+                            <div class="flex flex-col gap-1.5">
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-slate-300 font-medium">Saturation</span>
+                                    <span id="saturation-val" class="font-bold text-blue-400 font-mono">100%</span>
+                                </div>
+                                <input type="range" id="filter-saturation" min="0" max="250" value="100" class="w-full h-1 bg-slate-800 accent-blue-500">
+                            </div>
+                            <!-- Blur -->
+                            <div class="flex flex-col gap-1.5">
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-slate-300 font-medium">Gaussian Blur</span>
+                                    <span id="blur-val" class="font-bold text-blue-400 font-mono">0px</span>
+                                </div>
+                                <input type="range" id="filter-blur" min="0" max="20" value="0" class="w-full h-1 bg-slate-800 accent-blue-500">
+                            </div>
+                            <!-- Grayscale -->
+                            <div class="flex flex-col gap-1.5">
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-slate-300 font-medium">Grayscale</span>
+                                    <span id="grayscale-val" class="font-bold text-blue-400 font-mono">0%</span>
+                                </div>
+                                <input type="range" id="filter-grayscale" min="0" max="100" value="0" class="w-full h-1 bg-slate-800 accent-blue-500">
+                            </div>
+                            <!-- Sepia -->
+                            <div class="flex flex-col gap-1.5">
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-slate-300 font-medium">Sepia</span>
+                                    <span id="sepia-val" class="font-bold text-blue-400 font-mono">0%</span>
+                                </div>
+                                <input type="range" id="filter-sepia" min="0" max="100" value="0" class="w-full h-1 bg-slate-800 accent-blue-500">
+                            </div>
+                        </div>
+
+                        <!-- Aspect Ratio Quick Selection & Playback speed -->
+                        <div class="mt-6 pt-6 border-t border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Aspect Ratio Configuration</h5>
+                                <div class="flex flex-wrap gap-2">
+                                    <button onclick="setAspectRatio('16-9')" class="px-3 py-1.5 bg-blue-600 text-white rounded-md text-xs font-semibold border border-slate-700 active-aspect-btn">16:9 Standard</button>
+                                    <button onclick="setAspectRatio('4-3')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-md text-xs font-semibold border border-slate-700">4:3 Retro</button>
+                                    <button onclick="setAspectRatio('21-9')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-md text-xs font-semibold border border-slate-700">21:9 Ultrawide</button>
+                                    <button onclick="setAspectRatio('stretch')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-md text-xs font-semibold border border-slate-700">Stretch Fill</button>
+                                    <button onclick="setAspectRatio('zoom')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-md text-xs font-semibold border border-slate-700">Zoom Fit</button>
+                                    <button onclick="setAspectRatio('fit')" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-md text-xs font-semibold border border-slate-700">Default Fit</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Playback Velocity Control (Up to 4.0x)</h5>
+                                <div class="flex flex-col gap-3">
+                                    <div class="flex items-center gap-4">
+                                        <input type="range" id="speed-slider" min="0.25" max="4.0" step="0.25" value="1.0" class="flex-grow h-1.5 bg-slate-800 accent-indigo-500">
+                                        <div class="px-3 py-1 bg-indigo-950 text-indigo-300 rounded font-mono font-bold text-sm min-w-[50px] text-center" id="speed-indicator">
+                                            1.0x
+                                        </div>
+                                        <button onclick="resetPlaybackSpeed()" class="text-xs text-indigo-400 hover:text-indigo-300 font-semibold" title="Reset speed to normal">Reset</button>
+                                    </div>
+                                    <div class="flex flex-wrap gap-1.5">
+                                        <button onclick="setSpeedPreset(0.25)" class="px-2 py-1 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded text-[10px] font-semibold text-slate-300">0.25x (Slow)</button>
+                                        <button onclick="setSpeedPreset(0.5)" class="px-2 py-1 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded text-[10px] font-semibold text-slate-300">0.5x</button>
+                                        <button onclick="setSpeedPreset(1.0)" class="px-2 py-1 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded text-[10px] font-semibold text-slate-300">1.0x (Normal)</button>
+                                        <button onclick="setSpeedPreset(1.5)" class="px-2 py-1 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded text-[10px] font-semibold text-slate-300">1.5x</button>
+                                        <button onclick="setSpeedPreset(2.0)" class="px-2 py-1 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded text-[10px] font-semibold text-slate-300">2.0x</button>
+                                        <button onclick="setSpeedPreset(3.0)" class="px-2 py-1 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded text-[10px] font-semibold text-slate-300">3.0x</button>
+                                        <button onclick="setSpeedPreset(4.0)" class="px-2 py-1 bg-slate-950 hover:bg-slate-800 border border-slate-800 rounded text-[10px] font-semibold text-slate-300">4.0x (Ultra)</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 2: Audio Booster Setup, Equalizer & Real-time Visualizer -->
+                    <div id="audio-equalizer-tab" class="control-tab-content hidden">
+                        <div id="yt-audio-warning" class="hidden mb-4 p-3 bg-amber-950/40 border border-amber-800/60 rounded-xl text-xs text-amber-300">
+                            <i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Note: Direct audio nodes routing, 400% volume boosting, and live canvas spectrum visualizers are locked on YouTube sources due to standard cross-origin sandboxing. Volume remains standard inside the stream player frame.
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                            
+                            <!-- Visualizer Screen Frame -->
+                            <div class="lg:col-span-4 flex flex-col justify-center bg-slate-950 p-4 rounded-xl border border-slate-800">
+                                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span> Live Audio Spectrum
+                                </h5>
+                                <div class="relative w-full h-32 bg-slate-900 rounded-lg overflow-hidden flex items-center justify-center border border-slate-800/80">
+                                    <canvas id="visualizer-canvas" class="w-full h-full"></canvas>
+                                    <p id="visualizer-fallback-text" class="absolute text-[10px] text-slate-500 font-mono text-center px-4">Upload a local video file to initialize high fidelity visualizer spectrum</p>
+                                </div>
+                            </div>
+
+                            <!-- Manual Equalizer & Profiles -->
+                            <div class="lg:col-span-8 flex flex-col">
+                                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Equalizer Preset Profiles</h5>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+                                    <button onclick="applyEQPreset('flat')" class="px-3 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold transition active-eq-btn">Flat (Standard)</button>
+                                    <button onclick="applyEQPreset('bass')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-semibold transition">Bass Boost</button>
+                                    <button onclick="applyEQPreset('vocals')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-semibold transition">Vocals Clear</button>
+                                    <button onclick="applyEQPreset('treble')" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-semibold transition">Treble Enhance</button>
+                                </div>
+
+                                <div class="bg-slate-950/40 p-4 rounded-xl border border-slate-800 flex justify-around items-center">
+                                    <!-- Bass Band -->
+                                    <div class="flex flex-col items-center gap-2">
+                                        <span class="text-[9px] font-bold text-slate-500 uppercase">Bass (60Hz)</span>
+                                        <input type="range" id="eq-low" min="-12" max="12" value="0" class="h-24 -rotate-180" style="writing-mode: vertical-lr; direction: rtl;">
+                                        <span id="eq-low-val" class="text-xs font-bold text-slate-400">0 dB</span>
+                                    </div>
+                                    <!-- Mid Band -->
+                                    <div class="flex flex-col items-center gap-2">
+                                        <span class="text-[9px] font-bold text-slate-500 uppercase">Mid (1kHz)</span>
+                                        <input type="range" id="eq-mid" min="-12" max="12" value="0" class="h-24 -rotate-180" style="writing-mode: vertical-lr; direction: rtl;">
+                                        <span id="eq-mid-val" class="text-xs font-bold text-slate-400">0 dB</span>
+                                    </div>
+                                    <!-- Treble Band -->
+                                    <div class="flex flex-col items-center gap-2">
+                                        <span class="text-[9px] font-bold text-slate-500 uppercase">Treble (8kHz)</span>
+                                        <input type="range" id="eq-high" min="-12" max="12" value="0" class="h-24 -rotate-180" style="writing-mode: vertical-lr; direction: rtl;">
+                                        <span id="eq-high-val" class="text-xs font-bold text-slate-400">0 dB</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 3: Interactive Annotation & Subtitles with Exporter -->
+                    <div id="annotations-tab" class="control-tab-content hidden">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 border-b border-slate-800 pb-4">
+                            <div>
+                                <h4 class="text-sm font-bold uppercase tracking-wider text-slate-400">Live Subtitle & Annotation Studio</h4>
+                                <p class="text-xs text-slate-500 mt-0.5">Synchronize dynamic overlays, notes, or subtitles. Annotations trigger automatically at exact timestamps.</p>
+                            </div>
+                            <!-- Export and Import buttons -->
+                            <div class="flex gap-2">
+                                <button onclick="exportSubtitlesAsVTT()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-file-arrow-down"></i> Export WebVTT
+                                </button>
+                                <label class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-bold cursor-pointer transition border border-slate-700 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-file-import"></i> Load SRT / VTT
+                                    <input type="file" id="srt-file-input" accept=".srt,.vtt" class="hidden" onchange="importSubtitleFile(event)">
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Creator Interface -->
+                            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col gap-3">
+                                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400">Add Annotation Marker</h5>
+                                
+                                <div>
+                                    <label class="text-[11px] font-bold text-slate-400 uppercase">Marker Message</label>
+                                    <input type="text" id="annotation-text" placeholder="e.g. Look at this beautiful scene!" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-200 mt-1 focus:outline-none focus:border-blue-500">
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="text-[11px] font-bold text-slate-400 uppercase">Display Time (Seconds)</label>
+                                        <input type="number" id="annotation-time" value="0" min="0" step="1" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-sm text-slate-200 mt-1 focus:outline-none focus:border-blue-500">
+                                    </div>
+                                    <div>
+                                        <label class="text-[11px] font-bold text-slate-400 uppercase">Capture Current Time</label>
+                                        <button onclick="captureCurrentTimeToAnnotation()" class="w-full mt-1 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 rounded-lg border border-slate-700 transition">
+                                            <i class="fa-solid fa-clock mr-1"></i> Use Current
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <button onclick="addNewAnnotation()" class="w-full py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-bold text-sm shadow-md shadow-blue-500/10 hover:from-blue-500 hover:to-indigo-500 transition mt-2">
+                                    <i class="fa-solid fa-plus-circle mr-1.5"></i> Add Annotation Trigger
+                                </button>
+                            </div>
+
+                            <!-- Active annotations register -->
+                            <div class="flex flex-col">
+                                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Synced Annotation List</h5>
+                                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex-grow max-h-48 overflow-y-auto" id="annotation-list-box">
+                                    <!-- Populated dynamically -->
+                                    <p class="text-xs text-slate-500 text-center py-6">No custom annotations created. Set one up to see it displayed!</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab 4: A-B Segment Looper & Clipper Exporter -->
+                    <div id="ab-looping-tab" class="control-tab-content hidden">
+                        <div id="yt-clipper-warning" class="hidden mb-4 p-3 bg-amber-950/40 border border-amber-800/60 rounded-xl text-xs text-amber-300">
+                            <i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Note: Local-side stream recorders and fragment clipping exports are unavailable for YouTube links due to standard Web Audio/Video security wrappers. Load local files to clip segments.
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 pb-4 border-b border-slate-800">
+                            <div>
+                                <h4 class="text-sm font-bold uppercase tracking-wider text-slate-400">A-B Segment Repeat Looper & Clip Exporter</h4>
+                                <p class="text-xs text-slate-400 mt-0.5">Focus, repeat, and trim specific segments of the video. Directly record and download the chosen clip client-side!</p>
+                            </div>
+                            
+                            <!-- Exporter Button -->
+                            <button id="clip-exporter-btn" onclick="startExportClipSegment()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:bg-slate-800 disabled:text-slate-600 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-lg shadow-emerald-900/10" disabled>
+                                <i class="fa-solid fa-scissors"></i> Record & Export Segment
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-950/40 p-4 rounded-xl border border-slate-800">
+                            <!-- Controls -->
+                            <div class="flex flex-col gap-4">
+                                <div class="flex gap-3">
+                                    <button id="set-point-a-btn" class="flex-1 py-2.5 bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 border border-blue-500/20 rounded-lg font-bold text-xs uppercase tracking-wider transition">
+                                        Set Point A (Start)
+                                    </button>
+                                    <button id="set-point-b-btn" class="flex-1 py-2.5 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 border border-indigo-500/20 rounded-lg font-bold text-xs uppercase tracking-wider transition">
+                                        Set Point B (End)
+                                    </button>
+                                </div>
+
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-2">
+                                        <input type="checkbox" id="ab-loop-enable" class="w-4 h-4 text-blue-600 bg-slate-800 rounded border-slate-700 focus:ring-blue-500">
+                                        <label for="ab-loop-enable" class="text-xs font-bold uppercase tracking-wider text-slate-300">Enable A-B Loop</label>
+                                    </div>
+                                    <button id="clear-ab-btn" class="text-xs text-red-400 hover:text-red-300 font-semibold">
+                                        <i class="fa-solid fa-trash mr-1"></i> Clear Loop points
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Display Status -->
+                            <div class="flex flex-col justify-center border-l border-slate-800 pl-6 gap-2">
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-slate-400">Point A (Start):</span>
+                                    <span id="point-a-val" class="font-mono font-bold text-blue-400">Not Set</span>
+                                </div>
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-slate-400">Point B (End):</span>
+                                    <span id="point-b-val" class="font-mono font-bold text-indigo-400">Not Set</span>
+                                </div>
+                                <div class="flex justify-between text-xs pt-2 border-t border-slate-800">
+                                    <span class="text-slate-400">Loop Status:</span>
+                                    <span id="ab-status-text" class="text-slate-500 font-bold">Inactive</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: Custom Playlist, Upload Tray & Snapshots (4 Columns) -->
+        <div class="lg:col-span-4 flex flex-col gap-6">
+            
+            <!-- Quick Upload Box -->
+            <div class="bg-gradient-to-br from-slate-900 to-slate-950 border border-slate-800 rounded-2xl p-5 shadow-lg relative overflow-hidden group">
+                <div class="absolute -right-10 -bottom-10 w-36 h-36 bg-blue-600/5 rounded-full blur-2xl group-hover:bg-blue-600/10 transition-colors duration-500"></div>
+                
+                <h3 class="text-base font-bold text-slate-200 mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-arrow-up text-blue-500"></i> Media Studio Upload
+                </h3>
+                <p class="text-xs text-slate-400 mb-4">Directly load files inside the browser pipeline, or enter an ad-free clean YouTube stream link below.</p>
+                
+                <!-- Dropzone Area -->
+                <div id="dropzone" class="border-2 border-dashed border-slate-800 hover:border-blue-500/50 bg-slate-950/50 hover:bg-slate-900/50 rounded-xl p-5 flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-300 mb-4">
+                    <i class="fa-solid fa-clapperboard text-2xl text-slate-600 mb-2 group-hover:text-blue-500 transition-colors"></i>
+                    <p class="text-xs font-bold text-slate-300">Drag & Drop Local Video</p>
+                    <p class="text-[10px] text-slate-500">or click to browse local folders</p>
+                </div>
+
+                <!-- YouTube URL Loader -->
+                <div class="border-t border-slate-850 pt-3">
+                    <label class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Load clean YouTube URL</label>
+                    <div class="flex flex-col gap-2">
+                        <input type="text" id="youtube-url-input" placeholder="Paste YouTube link (e.g. watch?v=...)" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500 font-sans">
+                        <button id="load-youtube-btn" class="w-full py-2 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white rounded-lg font-bold text-xs shadow-md shadow-red-900/15 transition flex items-center justify-center gap-1.5">
+                            <i class="fa-brands fa-youtube text-sm"></i>
+                            <span>Inject Ad-Free Stream</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Media Studio Library / Playlist -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg flex-grow flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                        <i class="fa-solid fa-list-ul text-blue-400"></i> Playlist Registry (<span id="playlist-count">0</span>)
+                    </h3>
+                    <button id="clear-playlist-btn" class="text-[11px] text-red-400 hover:text-red-300 font-semibold" title="Clear all media">
+                        Clear All
+                    </button>
+                </div>
+
+                <!-- Playlist Box -->
+                <div class="flex-grow overflow-y-auto max-h-[220px] flex flex-col gap-2 pr-1">
+                    <!-- Playlist empty state sits outside the container to avoid being deleted on clear -->
+                    <div class="flex flex-col items-center justify-center py-10 text-center text-slate-500 border border-dashed border-slate-800/60 rounded-xl" id="playlist-empty-state">
+                        <i class="fa-solid fa-folder-open text-2xl mb-2"></i>
+                        <span class="text-xs font-semibold">Playlist is empty</span>
+                        <span class="text-[10px] mt-1 text-slate-600">Upload video to populate registry</span>
+                    </div>
+                    <!-- Dedicated container for dynamic updates -->
+                    <div class="flex flex-col gap-2" id="playlist-container"></div>
+                </div>
+            </div>
+
+            <!-- Snapshots Gallery -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg flex flex-col">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-images text-emerald-400"></i> Captured Snapshots
+                </h3>
+                
+                <div class="grid grid-cols-2 gap-2 max-h-[160px] overflow-y-auto pr-1" id="snapshots-grid">
+                    <div class="col-span-2 flex flex-col items-center justify-center py-6 text-center text-slate-500 border border-dashed border-slate-800 rounded-xl" id="snapshot-empty-state">
+                        <i class="fa-solid fa-camera-retro text-xl mb-1.5"></i>
+                        <span class="text-xs">No Snapshots Captured</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Hotkeys Manual Modal / Info Footer -->
+    <footer class="mt-auto border-t border-slate-900 bg-slate-950 p-6">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <div class="flex items-center gap-4 flex-wrap">
+                <span class="font-bold text-slate-300">Quick Hotkeys:</span>
+                <span><kbd class="px-1.5 py-0.5 bg-slate-800 text-slate-200 rounded text-[10px]">Space</kbd> Play/Pause</span>
+                <span><kbd class="px-1.5 py-0.5 bg-slate-800 text-slate-200 rounded text-[10px]">M</kbd> Mute</span>
+                <span><kbd class="px-1.5 py-0.5 bg-slate-800 text-slate-200 rounded text-[10px]">F</kbd> Fullscreen</span>
+                <span><kbd class="px-1.5 py-0.5 bg-slate-800 text-slate-200 rounded text-[10px]">L</kbd> Loop</span>
+                <span><kbd class="px-1.5 py-0.5 bg-slate-800 text-slate-200 rounded text-[10px]">S</kbd> Snapshot</span>
+                <span><kbd class="px-1.5 py-0.5 bg-slate-800 text-slate-200 rounded text-[10px]">← / →</kbd> Seek 10s</span>
+                <span><kbd class="px-1.5 py-0.5 bg-slate-800 text-slate-200 rounded text-[10px]">, / .</kbd> Frame Skip</span>
+            </div>
+            <div>
+                <span>© 2026 VividPlayer Studio Inc. HTML5 AudioContext Core.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Loading standard YouTube Iframe API dynamically to allow controlling embeds seamlessly -->
+    <script>
+        const tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        const firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+    </script>
+
+    <script>
+        // DOM Elements
+        const mainVideo = document.getElementById('main-video');
+        const videoStage = document.getElementById('video-stage');
+        const fileInput = document.getElementById('video-file-input');
+        const seekSlider = document.getElementById('seek-slider');
+        const bufferedBar = document.getElementById('buffered-bar');
+        const playPauseBtn = document.getElementById('play-pause-btn');
+        const rewindBtn = document.getElementById('rewind-btn');
+        const forwardBtn = document.getElementById('forward-btn');
+        const framePrevBtn = document.getElementById('frame-prev-btn');
+        const frameNextBtn = document.getElementById('frame-next-btn');
+        const currentTimeDisplay = document.getElementById('current-time-display');
+        const durationDisplay = document.getElementById('duration-display');
+        const muteBtn = document.getElementById('mute-btn');
+        const ampPill = document.getElementById('amp-pill');
+        const volumeSlider = document.getElementById('volume-slider');
+        const pipBtn = document.getElementById('pip-btn');
+        const loopBtn = document.getElementById('loop-btn');
+        const snapshotBtn = document.getElementById('snapshot-btn');
+        const fullscreenBtn = document.getElementById('fullscreen-btn');
+        const progressTooltip = document.getElementById('progress-tooltip');
+        
+        const uploadOverlayCover = document.getElementById('upload-overlay-cover');
+        const currentVideoTitle = document.getElementById('current-video-title');
+        const audioBoostIndicator = document.getElementById('audio-boost-indicator');
+        const flashIconBox = document.getElementById('flash-icon-box');
+        const flashIcon = document.getElementById('flash-icon');
+        const playFlashOverlay = document.getElementById('play-flash-overlay');
+        const customControlsContainer = document.getElementById('custom-controls-container');
+
+        // Dynamic skipping ripple overlays
+        const gestureZoneLeft = document.getElementById('gesture-zone-left');
+        const gestureZoneRight = document.getElementById('gesture-zone-right');
+        const skipRippleLeft = document.getElementById('skip-ripple-left');
+        const skipRippleRight = document.getElementById('skip-ripple-right');
+        
+        // Equalizer & Filter Controls
+        const speedSlider = document.getElementById('speed-slider');
+        const speedIndicator = document.getElementById('speed-indicator');
+        const brightnessInput = document.getElementById('filter-brightness');
+        const contrastInput = document.getElementById('filter-contrast');
+        const saturationInput = document.getElementById('filter-saturation');
+        const blurInput = document.getElementById('filter-blur');
+        const grayscaleInput = document.getElementById('filter-grayscale');
+        const sepiaInput = document.getElementById('filter-sepia');
+        const aiUpscalerToggle = document.getElementById('ai-upscaler-toggle');
+        
+        const brightnessVal = document.getElementById('brightness-val');
+        const contrastVal = document.getElementById('contrast-val');
+        const saturationVal = document.getElementById('saturation-val');
+        const blurVal = document.getElementById('blur-val');
+        const grayscaleVal = document.getElementById('grayscale-val');
+        const sepiaVal = document.getElementById('sepia-val');
+        
+        const eqLow = document.getElementById('eq-low');
+        const eqMid = document.getElementById('eq-mid');
+        const eqHigh = document.getElementById('eq-high');
+        const eqLowVal = document.getElementById('eq-low-val');
+        const eqMidVal = document.getElementById('eq-mid-val');
+        const eqHighVal = document.getElementById('eq-high-val');
+
+        // Loop A-B point variables
+        const abLoopEnable = document.getElementById('ab-loop-enable');
+        const pointAVal = document.getElementById('point-a-val');
+        const pointBVal = document.getElementById('point-b-val');
+        const abStatusText = document.getElementById('ab-status-text');
+
+        // Canvas Visualizer
+        const visualizerCanvas = document.getElementById('visualizer-canvas');
+        const visualizerCtx = visualizerCanvas.getContext('2d');
+        const visualizerFallbackText = document.getElementById('visualizer-fallback-text');
+
+        // Ambilight and Nerd Stats nodes
+        const ambilightCanvas = document.getElementById('ambilight-backdrop');
+        const ambilightCtx = ambilightCanvas.getContext('2d');
+        const toggleAmbilightBtn = document.getElementById('toggle-ambilight-btn');
+        const ambilightStatusLabel = document.getElementById('ambilight-status-label');
+        const toggleNerdStatsBtn = document.getElementById('toggle-nerd-stats-btn');
+        const nerdStatsPanel = document.getElementById('nerd-stats-panel');
+
+        // YouTube elements & inputs
+        const youtubeUrlInput = document.getElementById('youtube-url-input');
+        const loadYoutubeBtn = document.getElementById('load-youtube-btn');
+        const youtubePlayerWrapper = document.getElementById('youtube-player');
+
+        // State variables
+        let videoList = [];
+        let currentVideoIndex = -1;
+        let audioContext = null;
+        let gainNode = null;
+        let sourceNode = null;
+        let analyserNode = null;
+        
+        // Equalizer Node variables
+        let filterLow = null;
+        let filterMid = null;
+        let filterHigh = null;
+
+        // Loop A-B point variables
+        let pointA = null;
+        let pointB = null;
+
+        // Custom Annotations array
+        let annotations = [];
+
+        // Fullscreen fallbacks tracking state variables
+        let isSimulatedFullscreen = false;
+        let ambilightActive = true;
+        let nerdStatsActive = false;
+
+        // Media recorder variables for local clipper segment
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let isRecording = false;
+
+        // Player engine parameters: 'local' | 'youtube' | 'youtube_fallback'
+        let activePlayerEngine = 'local';
+        let ytPlayer = null;
+        let ytUpdaterInterval = null;
+        let ytApiTimeout = null;
+
+        // On window load setup initial app structure
+        window.addEventListener('load', () => {
+            initUIPages();
+            setupDragAndDrop();
+            setupKeyboardShortcuts();
+            setupDoubleClicksAndDragging();
+            startAmbilightLoop();
+            startNerdStatsLoop();
+        });
+
+        function initUIPages() {
+            // Setup slider listeners
+            brightnessInput.addEventListener('input', updateFilters);
+            contrastInput.addEventListener('input', updateFilters);
+            saturationInput.addEventListener('input', updateFilters);
+            blurInput.addEventListener('input', updateFilters);
+            grayscaleInput.addEventListener('input', updateFilters);
+            sepiaInput.addEventListener('input', updateFilters);
+            aiUpscalerToggle.addEventListener('change', updateFilters);
+            
+            // Safe listener binding to prevent any Null reference crashes
+            const resetBtn = document.getElementById('reset-filters-btn');
+            if (resetBtn) {
+                resetBtn.addEventListener('click', resetAllFilters);
+            }
+
+            // Connect media element events
+            mainVideo.addEventListener('timeupdate', handleTimeUpdate);
+            mainVideo.addEventListener('loadedmetadata', handleLoadedMetadata);
+            mainVideo.addEventListener('progress', updateBufferedProgress);
+            mainVideo.addEventListener('play', () => updatePlayPauseUI(true));
+            mainVideo.addEventListener('pause', () => updatePlayPauseUI(false));
+            mainVideo.addEventListener('volumechange', syncVolumeUI);
+            
+            // Player triggers
+            playPauseBtn.addEventListener('click', togglePlay);
+            
+            rewindBtn.addEventListener('click', () => triggerRewind());
+            forwardBtn.addEventListener('click', () => triggerFastForward());
+            framePrevBtn.addEventListener('click', () => seekFrame(-1));
+            frameNextBtn.addEventListener('click', () => seekFrame(1));
+            
+            // Loop controls
+            loopBtn.addEventListener('click', toggleLoop);
+            
+            // Volume input
+            volumeSlider.addEventListener('input', handleVolumeSliderInput);
+            
+            // Seek control
+            seekSlider.addEventListener('input', handleSeekSliderInput);
+            seekSlider.addEventListener('mousemove', handleSeekHover);
+            
+            // Advanced features
+            pipBtn.addEventListener('click', togglePiP);
+            snapshotBtn.addEventListener('click', captureSnapshot);
+            fullscreenBtn.addEventListener('click', toggleFullscreen);
+
+            // Speed
+            speedSlider.addEventListener('input', handleSpeedSliderInput);
+
+            // File input logic
+            fileInput.addEventListener('change', handleLocalFileUpload);
+
+            // A-B Looping clicks
+            document.getElementById('set-point-a-btn').addEventListener('click', setPointA);
+            document.getElementById('set-point-b-btn').addEventListener('click', setPointB);
+            document.getElementById('clear-ab-btn').addEventListener('click', clearABPoints);
+            abLoopEnable.addEventListener('change', handleABLoopStatus);
+
+            // Ambilight and Nerd Stats toggle binds
+            toggleAmbilightBtn.addEventListener('click', toggleAmbilight);
+            toggleNerdStatsBtn.addEventListener('click', toggleNerdStats);
+
+            // Clear playlist action
+            document.getElementById('clear-playlist-btn').addEventListener('click', clearPlaylist);
+
+            // YouTube loaders click
+            loadYoutubeBtn.addEventListener('click', loadYouTubeVideoUrl);
+        }
+
+        // Setup Drag & Drop files
+        function setupDragAndDrop() {
+            const dropzone = document.getElementById('dropzone');
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropzone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    dropzone.classList.add('border-blue-500', 'bg-slate-900/60');
+                }, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropzone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    dropzone.classList.remove('border-blue-500', 'bg-slate-900/60');
+                }, false);
+            });
+
+            dropzone.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                if (files.length > 0) {
+                    processUploadedFile(files[0]);
+                }
+            });
+
+            dropzone.addEventListener('click', () => {
+                fileInput.click();
+            });
+        }
+
+        // Web Keyboard Shortcuts Listener
+        function setupKeyboardShortcuts() {
+            window.addEventListener('keydown', (e) => {
+                // Ignore hotkeys when user is actively writing subtitles or annotations
+                if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') {
+                    return;
+                }
+
+                switch (e.code) {
+                    case 'Space':
+                        e.preventDefault();
+                        togglePlay();
+                        break;
+                    case 'KeyM':
+                        toggleMute();
+                        break;
+                    case 'KeyF':
+                        toggleFullscreen();
+                        break;
+                    case 'KeyL':
+                        toggleLoop();
+                        break;
+                    case 'ArrowRight':
+                        triggerFastForward();
+                        break;
+                    case 'ArrowLeft':
+                        triggerRewind();
+                        break;
+                    case 'Period': // . for next frame
+                        seekFrame(1);
+                        break;
+                    case 'Comma': // , for previous frame
+                        seekFrame(-1);
+                        break;
+                    case 'KeyS':
+                        captureSnapshot();
+                        break;
+                    case 'Escape':
+                        if (isSimulatedFullscreen) {
+                            exitSimulatedFullscreen();
+                        }
+                        break;
+                }
+            });
+
+            // Monitor native full screen exits so the button icons sync correctly
+            document.addEventListener('fullscreenchange', () => {
+                if (!document.fullscreenElement && !isSimulatedFullscreen) {
+                    fullscreenBtn.innerHTML = '<i class="fa-solid fa-expand text-base"></i>';
+                }
+            });
+        }
+
+        // Web Audio API initialization pipeline for amplification, EQ, and Canvas visualizer
+        function initAudioPipeline() {
+            if (audioContext) return; // Already setup
+
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioContext = new AudioContextClass();
+                
+                // Route video elements sound through source node
+                sourceNode = audioContext.createMediaElementSource(mainVideo);
+                
+                // Create EQ Biquad Filter nodes
+                filterLow = audioContext.createBiquadFilter();
+                filterLow.type = 'lowshelf';
+                filterLow.frequency.value = 200; // Bass frequency cutoff
+                
+                filterMid = audioContext.createBiquadFilter();
+                filterMid.type = 'peaking';
+                filterMid.Q.value = 1.0;
+                filterMid.frequency.value = 1000; // Mids
+                
+                filterHigh = audioContext.createBiquadFilter();
+                filterHigh.type = 'highshelf';
+                filterHigh.frequency.value = 4000; // Treble frequency cutoff
+
+                // Create Amplification level Gain Node
+                gainNode = audioContext.createGain();
+                gainNode.gain.value = 1.0; // Default normal level (multiplier = 1)
+
+                // Create live analyser node
+                analyserNode = audioContext.createAnalyser();
+                analyserNode.fftSize = 128; // Balance precision and visuals
+
+                // Chain components: Source -> Low EQ -> Mid EQ -> High EQ -> Gain (Booster) -> Analyser -> Speakers
+                sourceNode.connect(filterLow);
+                filterLow.connect(filterMid);
+                filterMid.connect(filterHigh);
+                filterHigh.connect(gainNode);
+                gainNode.connect(analyserNode);
+                analyserNode.connect(audioContext.destination);
+
+                // Start visualizer loop rendering
+                visualizerFallbackText.classList.add('hidden');
+                drawAudioVisualizer();
+
+                console.log("AudioContext Pipeline and Analyser setup successfully!");
+            } catch (error) {
+                console.error("Web Audio API was blocked or restricted:", error);
+            }
+        }
+
+        // Real-time Canvas Rendering of Audio waves
+        function drawAudioVisualizer() {
+            if (!analyserNode) return;
+
+            requestAnimationFrame(drawAudioVisualizer);
+
+            const bufferLength = analyserNode.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            analyserNode.getByteFrequencyData(dataArray);
+
+            const width = visualizerCanvas.width = visualizerCanvas.offsetWidth;
+            const height = visualizerCanvas.height = visualizerCanvas.offsetHeight;
+
+            visualizerCtx.clearRect(0, 0, width, height);
+
+            // Sleek blue-indigo gradient
+            const gradient = visualizerCtx.createLinearGradient(0, height, width, 0);
+            gradient.addColorStop(0, '#3b82f6');
+            gradient.addColorStop(0.5, '#6366f1');
+            gradient.addColorStop(1, '#a855f7');
+
+            const barWidth = (width / bufferLength) * 1.5;
+            let barHeight;
+            let x = 0;
+
+            for (let i = 0; i < bufferLength; i++) {
+                barHeight = (dataArray[i] / 255) * height * 0.9;
+
+                visualizerCtx.fillStyle = gradient;
+                // Rounded corner visual bars
+                visualizerCtx.beginPath();
+                visualizerCtx.roundRect(x, height - barHeight, barWidth - 2, barHeight, [4, 4, 0, 0]);
+                visualizerCtx.fill();
+
+                x += barWidth;
+            }
+        }
+
+        // Sync Audio multipliers
+        function adjustAudioAmplification(multiplier) {
+            // Activate Audio Context on user event if suspended
+            if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+
+            if (!audioContext) {
+                initAudioPipeline();
+            }
+
+            if (gainNode) {
+                // Multiply gain level
+                gainNode.gain.value = multiplier;
+                
+                // Render status indicator pill
+                const percentage = Math.round(multiplier * 100);
+                ampPill.textContent = `${percentage}%`;
+
+                if (multiplier > 1.0) {
+                    ampPill.classList.remove('text-emerald-400', 'text-slate-300');
+                    ampPill.classList.add('text-orange-400', 'font-extrabold');
+                    audioBoostIndicator.textContent = `Boost Level Activated (${percentage}%)`;
+                    audioBoostIndicator.classList.remove('bg-emerald-500/10', 'text-emerald-400', 'border-emerald-500/20');
+                    audioBoostIndicator.classList.add('bg-orange-500/15', 'text-orange-400', 'border-orange-500/30', 'animate-pulse');
+                } else {
+                    ampPill.classList.add('text-emerald-400');
+                    ampPill.classList.remove('text-orange-400', 'font-extrabold');
+                    audioBoostIndicator.textContent = `Normal Level (${percentage}%)`;
+                    audioBoostIndicator.classList.add('bg-emerald-500/10', 'text-emerald-400', 'border-emerald-500/20');
+                    audioBoostIndicator.classList.remove('bg-orange-500/15', 'text-orange-400', 'border-orange-500/30', 'animate-pulse');
+                }
+            }
+        }
+
+        // Skipping & Double Click Overlay Management (YouTube style)
+        function setupDoubleClicksAndDragging() {
+            // Left Double Click Skip
+            gestureZoneLeft.addEventListener('dblclick', (e) => {
+                e.preventDefault();
+                triggerRewind();
+            });
+
+            // Right Double Click Skip
+            gestureZoneRight.addEventListener('dblclick', (e) => {
+                e.preventDefault();
+                triggerFastForward();
+            });
+
+            // Center double-click triggers Fullscreen
+            mainVideo.addEventListener('dblclick', (e) => {
+                e.preventDefault();
+                toggleFullscreen();
+            });
+            mainVideo.addEventListener('click', () => {
+                togglePlay();
+            });
+
+            // Make YouTube placeholder zone clickable to toggle play
+            youtubePlayerWrapper.addEventListener('click', () => {
+                togglePlay();
+            });
+        }
+
+        // Trigger rewind 10s with gorgeous ripple overlays
+        function triggerRewind() {
+            if (activePlayerEngine === 'youtube') {
+                if (ytPlayer && ytPlayer.getCurrentTime) {
+                    const t = Math.max(0, ytPlayer.getCurrentTime() - 10);
+                    ytPlayer.seekTo(t, true);
+                }
+            } else if (activePlayerEngine === 'youtube_fallback') {
+                showStudioToast("Controls managed natively inside fallback YouTube window.");
+            } else {
+                if (!mainVideo.src || mainVideo.src === window.location.href) return;
+                adjustPlayTime(-10);
+            }
+
+            // Reset animation
+            skipRippleLeft.style.opacity = '1';
+            skipRippleLeft.classList.remove('ripple-active-left');
+            void skipRippleLeft.offsetWidth; // Force reflow
+            skipRippleLeft.classList.add('ripple-active-left');
+
+            setTimeout(() => {
+                skipRippleLeft.style.opacity = '0';
+            }, 600);
+        }
+
+        // Trigger fast forward 10s with gorgeous ripple overlays
+        function triggerFastForward() {
+            if (activePlayerEngine === 'youtube') {
+                if (ytPlayer && ytPlayer.getCurrentTime) {
+                    const d = ytPlayer.getDuration() || 0;
+                    const t = Math.min(d, ytPlayer.getCurrentTime() + 10);
+                    ytPlayer.seekTo(t, true);
+                }
+            } else if (activePlayerEngine === 'youtube_fallback') {
+                showStudioToast("Controls managed natively inside fallback YouTube window.");
+            } else {
+                if (!mainVideo.src || mainVideo.src === window.location.href) return;
+                adjustPlayTime(10);
+            }
+
+            // Reset animation
+            skipRippleRight.style.opacity = '1';
+            skipRippleRight.classList.remove('ripple-active-right');
+            void skipRippleRight.offsetWidth; // Force reflow
+            skipRippleRight.classList.add('ripple-active-right');
+
+            setTimeout(() => {
+                skipRippleRight.style.opacity = '0';
+            }, 600);
+        }
+
+        // Speed preset triggers (Upto 4x)
+        function setSpeedPreset(speed) {
+            speedSlider.value = speed;
+            speedIndicator.textContent = `${speed.toFixed(2)}x`;
+            if (activePlayerEngine === 'youtube') {
+                if (ytPlayer && ytPlayer.setPlaybackRate) {
+                    ytPlayer.setPlaybackRate(speed);
+                }
+            } else {
+                mainVideo.playbackRate = speed;
+            }
+        }
+
+        // Local EQ Controls and frequency adjustments
+        eqLow.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            eqLowVal.textContent = `${val > 0 ? '+' : ''}${val} dB`;
+            if (filterLow) filterLow.gain.value = val;
+        });
+
+        eqMid.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            eqMidVal.textContent = `${val > 0 ? '+' : ''}${val} dB`;
+            if (filterMid) filterMid.gain.value = val;
+        });
+
+        eqHigh.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            eqHighVal.textContent = `${val > 0 ? '+' : ''}${val} dB`;
+            if (filterHigh) filterHigh.gain.value = val;
+        });
+
+        // Dynamic Equalizer presets
+        function applyEQPreset(profile) {
+            // Reset state highlighting
+            document.querySelectorAll('#audio-equalizer-tab button').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('bg-slate-800', 'text-slate-300');
+            });
+            event.target.classList.add('bg-blue-600', 'text-white');
+            event.target.classList.remove('bg-slate-800', 'text-slate-300');
+
+            if (!audioContext) initAudioPipeline();
+
+            switch (profile) {
+                case 'flat':
+                    setEQGains(0, 0, 0);
+                    break;
+                case 'bass':
+                    setEQGains(8, 2, -4);
+                    break;
+                case 'vocals':
+                    setEQGains(-4, 7, 2);
+                    break;
+                case 'treble':
+                    setEQGains(-6, 1, 9);
+                    break;
+            }
+        }
+
+        function setEQGains(low, mid, high) {
+            eqLow.value = low;
+            eqLowVal.textContent = `${low > 0 ? '+' : ''}${low} dB`;
+            if (filterLow) filterLow.gain.value = low;
+
+            eqMid.value = mid;
+            eqMidVal.textContent = `${mid > 0 ? '+' : ''}${mid} dB`;
+            if (filterMid) filterMid.gain.value = mid;
+
+            eqHigh.value = high;
+            eqHighVal.textContent = `${high > 0 ? '+' : ''}${high} dB`;
+            if (filterHigh) filterHigh.gain.value = high;
+        }
+
+        function handleLocalFileUpload(event) {
+            const files = event.target.files;
+            if (files.length > 0) {
+                processUploadedFile(files[0]);
+            }
+        }
+
+        function processUploadedFile(file) {
+            const url = URL.createObjectURL(file);
+            const item = {
+                name: file.name,
+                url: url,
+                isYouTube: false,
+                ytId: null
+            };
+            
+            videoList.push(item);
+            currentVideoIndex = videoList.length - 1;
+
+            playVideoItem(currentVideoIndex);
+            updatePlaylistUI();
+        }
+
+        // Parsing helper to isolate YouTube IDs securely
+        function parseYouTubeVideoId(url) {
+            const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[2].length === 11) ? match[2] : null;
+        }
+
+        function loadYouTubeVideoUrl() {
+            const url = youtubeUrlInput.value.trim();
+            if (!url) {
+                showStudioToast("Please insert a valid YouTube link first");
+                return;
+            }
+
+            const videoId = parseYouTubeVideoId(url);
+            if (!videoId) {
+                showStudioToast("Unsupported URL scheme or invalid YouTube video link");
+                return;
+            }
+
+            // Append item into Playlist Registry
+            const item = {
+                name: `YouTube video [${videoId}]`,
+                url: url,
+                isYouTube: true,
+                ytId: videoId
+            };
+
+            videoList.push(item);
+            currentVideoIndex = videoList.length - 1;
+            youtubeUrlInput.value = ""; // Clear input field
+
+            playVideoItem(currentVideoIndex);
+            updatePlaylistUI();
+        }
+
+        // Dual engine routing manager
+        function playVideoItem(index) {
+            if (index < 0 || index >= videoList.length) return;
+            
+            const item = videoList[index];
+            currentVideoTitle.textContent = item.name;
+            uploadOverlayCover.classList.add('hidden');
+            clearABPoints();
+
+            // Clear intervals immediately
+            if (ytUpdaterInterval) {
+                clearInterval(ytUpdaterInterval);
+                ytUpdaterInterval = null;
+            }
+            if (ytApiTimeout) {
+                clearTimeout(ytApiTimeout);
+                ytApiTimeout = null;
+            }
+
+            if (item.isYouTube) {
+                activePlayerEngine = 'youtube';
+                mainVideo.classList.add('hidden');
+                youtubePlayerWrapper.classList.remove('hidden');
+                
+                // Suspend any running local video
+                mainVideo.pause();
+
+                // Trigger alerts
+                document.getElementById('yt-filters-warning').classList.remove('hidden');
+                document.getElementById('yt-audio-warning').classList.remove('hidden');
+                document.getElementById('yt-clipper-warning').classList.remove('hidden');
+
+                // Load or initiate YouTube Iframe inside sandboxed wrapper
+                initYouTubePlayerInstance(item.ytId);
+            } else {
+                activePlayerEngine = 'local';
+                youtubePlayerWrapper.classList.add('hidden');
+                mainVideo.classList.remove('hidden');
+
+                // Stop YouTube playback
+                if (ytPlayer && ytPlayer.pauseVideo) {
+                    try { ytPlayer.pauseVideo(); } catch (e) {}
+                }
+
+                // Remove warning flags
+                document.getElementById('yt-filters-warning').classList.add('hidden');
+                document.getElementById('yt-audio-warning').classList.add('hidden');
+                document.getElementById('yt-clipper-warning').classList.add('hidden');
+
+                mainVideo.src = item.url;
+                mainVideo.load();
+                mainVideo.play().then(() => {
+                    if (audioContext && audioContext.state === 'suspended') {
+                        audioContext.resume();
+                    }
+                }).catch(() => {
+                    console.log("Awaiting manual user click interaction to play...");
+                });
+            }
+        }
+
+        function initYouTubePlayerInstance(videoId) {
+            // Check if player ready in script scope
+            if (typeof YT === 'undefined' || typeof YT.Player === 'undefined') {
+                if (!ytApiTimeout) {
+                    ytApiTimeout = setTimeout(() => {
+                        if (typeof YT === 'undefined' || typeof YT.Player === 'undefined') {
+                            console.warn("YouTube API failed to load in sandbox. Triggering direct fallback embed.");
+                            loadDirectIframeFallback(videoId);
+                        }
+                    }, 1850); // Fallback cutoff timer
+                }
+                setTimeout(() => initYouTubePlayerInstance(videoId), 200);
+                return;
+            }
+
+            if (ytApiTimeout) {
+                clearTimeout(ytApiTimeout);
+                ytApiTimeout = null;
+            }
+
+            if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+                try {
+                    ytPlayer.loadVideoById({
+                        videoId: videoId
+                    });
+                    startYouTubeTimeTracker();
+                } catch (e) {
+                    recreateYouTubeIframe(videoId);
+                }
+            } else {
+                recreateYouTubeIframe(videoId);
+            }
+        }
+
+        function recreateYouTubeIframe(videoId) {
+            youtubePlayerWrapper.innerHTML = "";
+            const playerDiv = document.createElement('div');
+            playerDiv.id = 'yt-embed-target';
+            playerDiv.className = 'w-full h-full';
+            youtubePlayerWrapper.appendChild(playerDiv);
+
+            try {
+                // Stripped 'origin' parameter completely to resolve Error 153 configuration crash
+                ytPlayer = new YT.Player('yt-embed-target', {
+                    videoId: videoId,
+                    playerVars: {
+                        'autoplay': 1,
+                        'controls': 1, // Let YouTube manage controls safely within iframe
+                        'rel': 0,
+                        'modestbranding': 1,
+                        'iv_load_policy': 3,
+                        'fs': 1
+                    },
+                    events: {
+                        'onReady': (e) => {
+                            e.target.playVideo();
+                            startYouTubeTimeTracker();
+                        },
+                        'onStateChange': (e) => {
+                            if (e.data === YT.PlayerState.PLAYING) {
+                                updatePlayPauseUI(true);
+                            } else {
+                                updatePlayPauseUI(false);
+                            }
+                        },
+                        'onError': (e) => {
+                            console.warn("Player load error. Activating direct iframe fallback.");
+                            loadDirectIframeFallback(videoId);
+                        }
+                    }
+                });
+            } catch (err) {
+                console.error("Construct fallback:", err);
+                loadDirectIframeFallback(videoId);
+            }
+        }
+
+        // Direct fallback stream engine utilizing the standard youtube.com domains to bypass sandboxing restrictions cleanly
+        function loadDirectIframeFallback(videoId) {
+            if (ytUpdaterInterval) {
+                clearInterval(ytUpdaterInterval);
+                ytUpdaterInterval = null;
+            }
+            activePlayerEngine = 'youtube_fallback';
+            youtubePlayerWrapper.innerHTML = `
+                <iframe class="w-full h-full aspect-16-9 rounded-2xl bg-black" 
+                    src="https://www.youtube.com/embed/${videoId}?autoplay=1&controls=1&rel=0&modestbranding=1" 
+                    frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                    allowfullscreen>
+                </iframe>
+            `;
+            showStudioToast("Video Loaded inside high compatibility sandbox window!");
+        }
+
+        function startYouTubeTimeTracker() {
+            if (ytUpdaterInterval) clearInterval(ytUpdaterInterval);
+            
+            ytUpdaterInterval = setInterval(() => {
+                if (activePlayerEngine === 'youtube' && ytPlayer && ytPlayer.getCurrentTime && ytPlayer.getDuration) {
+                    try {
+                        const cur = ytPlayer.getCurrentTime();
+                        const dur = ytPlayer.getDuration() || 0;
+                        if (dur > 0) {
+                            seekSlider.value = (cur / dur) * 100;
+                            currentTimeDisplay.textContent = formatTime(cur);
+                            durationDisplay.textContent = formatTime(dur);
+
+                            // Sync looper limits
+                            if (abLoopEnable.checked && pointA !== null && pointB !== null) {
+                                if (cur >= pointB) {
+                                    ytPlayer.seekTo(pointA, true);
+                                }
+                            }
+
+                            // Subtitle track checking
+                            handleAnnotationsTrigger(cur);
+                        }
+                    } catch (e) {}
+                }
+            }, 100);
+        }
+
+        // Ambilight Real-time Sync Frame Loop (Smooth 30 FPS Render)
+        function startAmbilightLoop() {
+            function drawFrame() {
+                if (ambilightActive && activePlayerEngine === 'local' && mainVideo && !mainVideo.paused && !mainVideo.ended && mainVideo.src) {
+                    try {
+                        ambilightCanvas.width = 64; // Low res for fast blurred colors mapping
+                        ambilightCanvas.height = 36;
+                        ambilightCtx.drawImage(mainVideo, 0, 0, ambilightCanvas.width, ambilightCanvas.height);
+                    } catch (e) {
+                        // Suppress cross-origin canvas security errors quietly
+                    }
+                }
+                requestAnimationFrame(drawFrame);
+            }
+            requestAnimationFrame(drawFrame);
+        }
+
+        function toggleAmbilight() {
+            ambilightActive = !ambilightActive;
+            if (ambilightActive) {
+                ambilightCanvas.style.opacity = "0.55";
+                ambilightStatusLabel.textContent = "ON";
+                ambilightStatusLabel.className = "text-emerald-400 font-bold";
+                showStudioToast("Cinema Ambient Glow Sync Activated");
+            } else {
+                ambilightCanvas.style.opacity = "0";
+                ambilightStatusLabel.textContent = "OFF";
+                ambilightStatusLabel.className = "text-red-400 font-bold";
+                showStudioToast("Cinema Ambient Glow Deactivated");
+            }
+        }
+
+        // Real-Time Stats for Nerds Telemetry Dashboard Engine Loop
+        function startNerdStatsLoop() {
+            function updateTelemetry() {
+                if (nerdStatsActive) {
+                    document.getElementById('nerd-engine').textContent = activePlayerEngine.toUpperCase();
+                    
+                    if (activePlayerEngine === 'youtube' || activePlayerEngine === 'youtube_fallback') {
+                        document.getElementById('nerd-res').textContent = "Dynamic Stream (cross-origin)";
+                        document.getElementById('nerd-buffer').textContent = "Managed by Iframe";
+                        document.getElementById('nerd-speed').textContent = `${(ytPlayer && ytPlayer.getPlaybackRate) ? ytPlayer.getPlaybackRate().toFixed(2) : '1.00'}x`;
+                        document.getElementById('nerd-boost').textContent = "Not supported (YT restriction)";
+                        document.getElementById('nerd-filters').textContent = "Restricted (CORS)";
+                    } else if (mainVideo && mainVideo.src) {
+                        // Update diagnostics overlay parameters
+                        document.getElementById('nerd-res').textContent = `${mainVideo.videoWidth || 0} x ${mainVideo.videoHeight || 0} px`;
+                        
+                        let bufferedAmount = 0;
+                        if (mainVideo.buffered.length > 0) {
+                            bufferedAmount = mainVideo.buffered.end(mainVideo.buffered.length - 1) - mainVideo.currentTime;
+                        }
+                        document.getElementById('nerd-buffer').textContent = `${bufferedAmount.toFixed(1)}s ahead`;
+                        document.getElementById('nerd-speed').textContent = `${mainVideo.playbackRate.toFixed(2)}x`;
+                        
+                        const ampPercentage = volumeSlider.value * 100;
+                        document.getElementById('nerd-boost').textContent = `${ampPercentage.toFixed(0)}% (Boost)`;
+                        
+                        // Filter details
+                        const activeFilters = [];
+                        if (brightnessInput.value != 100) activeFilters.push(`B:${brightnessInput.value}%`);
+                        if (contrastInput.value != 100) activeFilters.push(`C:${contrastInput.value}%`);
+                        if (saturationInput.value != 100) activeFilters.push(`S:${saturationInput.value}%`);
+                        if (blurInput.value != 0) activeFilters.push(`Blur:${blurInput.value}px`);
+                        if (grayscaleInput.value != 0) activeFilters.push(`Gray:${grayscaleInput.value}%`);
+                        if (sepiaInput.value != 0) activeFilters.push(`Sepia:${sepiaInput.value}%`);
+                        if (aiUpscalerToggle.checked) activeFilters.push(`AI 4K ON`);
+                        document.getElementById('nerd-filters').textContent = activeFilters.join(', ') || 'None';
+                        document.getElementById('nerd-filters').title = activeFilters.join(', ');
+                    }
+                }
+                setTimeout(updateTelemetry, 400); // Low-cost loop update rate (400ms)
+            }
+            updateTelemetry();
+        }
+
+        function toggleNerdStats() {
+            nerdStatsActive = !nerdStatsActive;
+            if (nerdStatsActive) {
+                nerdStatsPanel.classList.remove('hidden');
+                showStudioToast("Stats for Nerds Overlay Displayed");
+            } else {
+                nerdStatsPanel.classList.add('hidden');
+                showStudioToast("Stats for Nerds Overlay Hidden");
+            }
+        }
+
+        function switchControlTab(event, tabId) {
+            document.querySelectorAll('.control-tab-content').forEach(content => {
+                content.classList.add('hidden');
+                content.classList.remove('block');
+            });
+
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById(tabId).classList.add('block');
+
+            event.target.parentNode.querySelectorAll('button').forEach(btn => {
+                btn.classList.remove('text-blue-400', 'border-b-2', 'border-blue-500');
+                btn.classList.add('text-slate-400');
+            });
+
+            event.target.classList.add('text-blue-400', 'border-b-2', 'border-blue-500');
+            event.target.classList.remove('text-slate-400');
+        }
+
+        function togglePlay() {
+            if (activePlayerEngine === 'youtube') {
+                if (ytPlayer && ytPlayer.getPlayerState) {
+                    try {
+                        const state = ytPlayer.getPlayerState();
+                        if (state === YT.PlayerState.PLAYING) {
+                            ytPlayer.pauseVideo();
+                            showFlashOverlay('pause');
+                        } else {
+                            ytPlayer.playVideo();
+                            showFlashOverlay('play');
+                        }
+                    } catch (e) {
+                        showStudioToast("Control action redirected to fallback framework.");
+                    }
+                }
+                return;
+            } else if (activePlayerEngine === 'youtube_fallback') {
+                showStudioToast("Controls managed natively inside fallback YouTube window.");
+                return;
+            }
+
+            if (mainVideo.src === "" || mainVideo.src.endsWith('#') || mainVideo.src === window.location.href) {
+                document.getElementById('video-file-input').click();
+                return;
+            }
+
+            if (mainVideo.paused) {
+                mainVideo.play();
+                showFlashOverlay('play');
+            } else {
+                mainVideo.pause();
+                showFlashOverlay('pause');
+            }
+        }
+
+        function showFlashOverlay(action) {
+            if (action === 'play') {
+                flashIcon.className = 'fa-solid fa-play text-3xl ml-1';
+            } else {
+                flashIcon.className = 'fa-solid fa-pause text-3xl';
+            }
+
+            playFlashOverlay.style.opacity = '1';
+            flashIconBox.style.transform = 'scale(1)';
+
+            setTimeout(() => {
+                playFlashOverlay.style.opacity = '0';
+                flashIconBox.style.transform = 'scale(0.75)';
+            }, 450);
+        }
+
+        function updatePlayPauseUI(isPlaying) {
+            if (isPlaying) {
+                playPauseBtn.innerHTML = '<i class="fa-solid fa-pause text-lg text-blue-400"></i>';
+            } else {
+                playPauseBtn.innerHTML = '<i class="fa-solid fa-play text-lg"></i>';
+            }
+        }
+
+        function seekFrame(direction) {
+            if (activePlayerEngine === 'youtube') {
+                if (ytPlayer && ytPlayer.getCurrentTime) {
+                    ytPlayer.seekTo(ytPlayer.getCurrentTime() + (direction * 0.04), true);
+                }
+                return;
+            } else if (activePlayerEngine === 'youtube_fallback') {
+                showStudioToast("Controls managed natively inside fallback YouTube window.");
+                return;
+            }
+            const frameTime = 0.04; // ~25 FPS
+            mainVideo.currentTime += direction * frameTime;
+        }
+
+        function adjustPlayTime(seconds) {
+            if (activePlayerEngine === 'youtube') {
+                if (ytPlayer && ytPlayer.getCurrentTime) {
+                    ytPlayer.seekTo(ytPlayer.getCurrentTime() + seconds, true);
+                }
+                return;
+            } else if (activePlayerEngine === 'youtube_fallback') {
+                showStudioToast("Controls managed natively inside fallback YouTube window.");
+                return;
+            }
+            mainVideo.currentTime += seconds;
+        }
+
+        function toggleLoop() {
+            if (activePlayerEngine === 'youtube' || activePlayerEngine === 'youtube_fallback') {
+                showStudioToast("Use Segment Looper (A-B Tab) for specialized loop points on YouTube streams");
+                return;
+            }
+            mainVideo.loop = !mainVideo.loop;
+            if (mainVideo.loop) {
+                loopBtn.classList.remove('text-slate-400');
+                loopBtn.classList.add('text-blue-400', 'bg-blue-600/15');
+            } else {
+                loopBtn.classList.remove('text-blue-400', 'bg-blue-600/15');
+                loopBtn.classList.add('text-slate-400');
+            }
+        }
+
+        function handleTimeUpdate() {
+            if (activePlayerEngine === 'youtube' || activePlayerEngine === 'youtube_fallback') return; // Managed by custom thread
+            if (isNaN(mainVideo.duration)) return;
+
+            const current = mainVideo.currentTime;
+            const duration = mainVideo.duration;
+
+            seekSlider.value = (current / duration) * 100;
+
+            currentTimeDisplay.textContent = formatTime(current);
+            durationDisplay.textContent = formatTime(duration);
+
+            if (abLoopEnable.checked && pointA !== null && pointB !== null) {
+                if (current >= pointB) {
+                    mainVideo.currentTime = pointA;
+                }
+            }
+
+            handleAnnotationsTrigger(current);
+        }
+
+        function handleLoadedMetadata() {
+            durationDisplay.textContent = formatTime(mainVideo.duration);
+            if (!audioContext) {
+                initAudioPipeline();
+            }
+        }
+
+        function updateBufferedProgress() {
+            if (activePlayerEngine === 'youtube') {
+                if (ytPlayer && ytPlayer.getVideoLoadedFraction) {
+                    bufferedBar.style.width = `${ytPlayer.getVideoLoadedFraction() * 100}%`;
+                }
+                return;
+            } else if (activePlayerEngine === 'youtube_fallback') {
+                return;
+            }
+            if (mainVideo.buffered.length > 0 && mainVideo.duration) {
+                const bufferedEnd = mainVideo.buffered.end(mainVideo.buffered.length - 1);
+                const percentage = (bufferedEnd / mainVideo.duration) * 100;
+                bufferedBar.style.width = `${percentage}%`;
+            }
+        }
+
+        function handleSeekSliderInput(e) {
+            if (activePlayerEngine === 'youtube') {
+                if (ytPlayer && ytPlayer.getDuration) {
+                    const dur = ytPlayer.getDuration() || 0;
+                    ytPlayer.seekTo((e.target.value / 100) * dur, true);
+                }
+                return;
+            } else if (activePlayerEngine === 'youtube_fallback') {
+                showStudioToast("Controls managed natively inside fallback YouTube window.");
+                return;
+            }
+            if (!mainVideo.duration) return;
+            const targetTime = (e.target.value / 100) * mainVideo.duration;
+            mainVideo.currentTime = targetTime;
+        }
+
+        function handleSeekHover(e) {
+            let dur = 0;
+            if (activePlayerEngine === 'youtube') {
+                if (ytPlayer && ytPlayer.getDuration) dur = ytPlayer.getDuration() || 0;
+            } else if (activePlayerEngine === 'youtube_fallback') {
+                return;
+            } else {
+                dur = mainVideo.duration || 0;
+            }
+
+            if (!dur) return;
+            const rect = seekSlider.getBoundingClientRect();
+            const posX = e.clientX - rect.left;
+            const width = rect.right - rect.left;
+            const ratio = posX / width;
+            
+            const hoverSeconds = ratio * dur;
+            progressTooltip.textContent = formatTime(hoverSeconds);
+            
+            progressTooltip.style.left = `${posX}px`;
+            progressTooltip.style.opacity = '1';
+        }
+
+        seekSlider.addEventListener('mouseleave', () => {
+            progressTooltip.style.opacity = '0';
+        });
+
+        function handleVolumeSliderInput(e) {
+            const val = parseFloat(e.target.value);
+            if (activePlayerEngine === 'youtube') {
+                if (ytPlayer && ytPlayer.setVolume) {
+                    const normalizedVol = Math.min(100, Math.max(0, val * 100));
+                    ytPlayer.setVolume(normalizedVol);
+                    if (normalizedVol > 0) ytPlayer.unMute();
+                }
+                ampPill.textContent = `${Math.round(Math.min(1.0, val) * 100)}%`;
+                return;
+            } else if (activePlayerEngine === 'youtube_fallback') {
+                showStudioToast("Adjust volume inside YouTube frame wrapper.");
+                return;
+            }
+
+            if (val <= 1.0) {
+                mainVideo.volume = val;
+                mainVideo.muted = false;
+            } else {
+                mainVideo.volume = 1.0;
+                mainVideo.muted = false;
+            }
+            adjustAudioAmplification(val);
+        }
+
+        function toggleMute() {
+            if (activePlayerEngine === 'youtube') {
+                if (ytPlayer && ytPlayer.isMuted) {
+                    if (ytPlayer.isMuted()) {
+                        ytPlayer.unMute();
+                    } else {
+                        ytPlayer.mute();
+                    }
+                    syncVolumeUI();
+                }
+                return;
+            } else if (activePlayerEngine === 'youtube_fallback') {
+                showStudioToast("Adjust mute/unmute within fallback frame controls.");
+                return;
+            }
+            mainVideo.muted = !mainVideo.muted;
+            syncVolumeUI();
+        }
+
+        function syncVolumeUI() {
+            let isMuted = false;
+            let level = 1.0;
+            
+            if (activePlayerEngine === 'youtube') {
+                if (ytPlayer && ytPlayer.isMuted) {
+                    isMuted = ytPlayer.isMuted();
+                    level = (ytPlayer.getVolume() || 0) / 100;
+                }
+            } else {
+                isMuted = mainVideo.muted;
+                level = mainVideo.volume;
+            }
+
+            if (isMuted || level === 0) {
+                muteBtn.innerHTML = '<i class="fa-solid fa-volume-xmark text-red-400"></i>';
+            } else if (level < 0.5) {
+                muteBtn.innerHTML = '<i class="fa-solid fa-volume-low"></i>';
+            } else {
+                muteBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>';
+            }
+        }
+
+        function setAspectRatio(ratio) {
+            mainVideo.classList.remove('aspect-16-9', 'aspect-4-3', 'aspect-21-9', 'aspect-stretch', 'aspect-zoom', 'aspect-fit');
+            mainVideo.classList.add(`aspect-${ratio}`);
+
+            // Make sure the iframe wraps ratio parameters nicely
+            youtubePlayerWrapper.classList.remove('aspect-16-9', 'aspect-4-3', 'aspect-21-9', 'aspect-stretch', 'aspect-zoom', 'aspect-fit');
+            youtubePlayerWrapper.classList.add(`aspect-${ratio}`);
+
+            const aspectBtns = document.querySelectorAll('#video-effects-tab button[onclick^="setAspectRatio"]');
+            aspectBtns.forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white');
+                btn.classList.add('bg-slate-800', 'text-slate-200');
+            });
+            event.target.classList.add('bg-blue-600', 'text-white');
+            event.target.classList.remove('bg-slate-800', 'text-slate-200');
+        }
+
+        function handleSpeedSliderInput(e) {
+            const speed = parseFloat(e.target.value);
+            speedIndicator.textContent = `${speed.toFixed(2)}x`;
+            if (activePlayerEngine === 'youtube') {
+                if (ytPlayer && ytPlayer.setPlaybackRate) {
+                    ytPlayer.setPlaybackRate(speed);
+                }
+            } else {
+                mainVideo.playbackRate = speed;
+            }
+        }
+
+        function resetPlaybackSpeed() {
+            speedSlider.value = 1.0;
+            speedIndicator.textContent = "1.00x";
+            if (activePlayerEngine === 'youtube') {
+                if (ytPlayer && ytPlayer.setPlaybackRate) ytPlayer.setPlaybackRate(1.0);
+            } else {
+                mainVideo.playbackRate = 1.0;
+            }
+        }
+
+        function updateFilters() {
+            if (activePlayerEngine === 'youtube' || activePlayerEngine === 'youtube_fallback') return; // CORS limitation
+
+            const brightness = brightnessInput.value;
+            const contrast = contrastInput.value;
+            const saturation = saturationInput.value;
+            const blur = blurInput.value;
+            const grayscale = grayscaleInput.value;
+            const sepia = sepiaInput.value;
+
+            brightnessVal.textContent = `${brightness}%`;
+            contrastVal.textContent = `${contrast}%`;
+            saturationVal.textContent = `${saturation}%`;
+            blurVal.textContent = `${blur}px`;
+            grayscaleVal.textContent = `${grayscale}%`;
+            sepiaVal.textContent = `${sepia}%`;
+
+            let aiContrastModifier = 1;
+            let aiSaturateModifier = 1;
+            let aiBrightnessModifier = 1;
+
+            if (aiUpscalerToggle.checked) {
+                aiContrastModifier = 1.15; // Sharpen blacks
+                aiSaturateModifier = 1.12; // Enhance vibrancy
+                aiBrightnessModifier = 0.98; // Contrast mitigation
+            }
+
+            mainVideo.style.filter = `
+                brightness(${brightness * aiBrightnessModifier}%)
+                contrast(${contrast * aiContrastModifier}%)
+                saturate(${saturation * aiSaturateModifier}%)
+                blur(${blur}px)
+                grayscale(${grayscale}%)
+                sepia(${sepia}%)
+            `;
+        }
+
+        // Reset all post processing filters immediately
+        function resetAllFilters() {
+            brightnessInput.value = 100;
+            contrastInput.value = 100;
+            saturationInput.value = 100;
+            blurInput.value = 0;
+            grayscaleInput.value = 0;
+            sepiaInput.value = 0;
+            aiUpscalerToggle.checked = false;
+            updateFilters();
+        }
+
+        async function togglePiP() {
+            try {
+                if (activePlayerEngine === 'youtube' || activePlayerEngine === 'youtube_fallback') {
+                    showStudioToast("Picture-in-picture is controlled via native YouTube context menu options.");
+                    return;
+                }
+                if (mainVideo !== document.pictureInPictureElement) {
+                    await mainVideo.requestPictureInPicture();
+                } else {
+                    await document.exitPictureInPicture();
+                }
+            } catch (error) {
+                console.warn("Picture in Picture mode is not supported by this browser.");
+            }
+        }
+
+        // Handles native fullscreen toggle, falling back immediately to window-based maximize theater mode on permissions error
+        function toggleFullscreen() {
+            if (isSimulatedFullscreen) {
+                exitSimulatedFullscreen();
+                return;
+            }
+
+            if (!document.fullscreenElement) {
+                videoStage.requestFullscreen()
+                    .then(() => {
+                        fullscreenBtn.innerHTML = '<i class="fa-solid fa-compress text-lg text-blue-400"></i>';
+                    })
+                    .catch(err => {
+                        console.warn("Native fullscreen request rejected. Launching Maximized Theater Mode instead.", err);
+                        enterSimulatedFullscreen();
+                    });
+            } else {
+                document.exitFullscreen().catch(() => {});
+                fullscreenBtn.innerHTML = '<i class="fa-solid fa-expand text-base"></i>';
+            }
+        }
+
+        function enterSimulatedFullscreen() {
+            isSimulatedFullscreen = true;
+            videoStage.classList.add('simulated-fullscreen');
+            fullscreenBtn.innerHTML = '<i class="fa-solid fa-compress text-lg text-blue-400"></i>';
+            showStudioToast("Theater Mode Activated (Native Fullscreen blocked by preview sandbox)");
+        }
+
+        function exitSimulatedFullscreen() {
+            isSimulatedFullscreen = false;
+            videoStage.classList.remove('simulated-fullscreen');
+            fullscreenBtn.innerHTML = '<i class="fa-solid fa-expand text-base"></i>';
+        }
+
+        // Creates and animates a premium alert pill at the bottom center of the page
+        function showStudioToast(message) {
+            // Clear any active toast immediately
+            const activeToast = document.getElementById('studio-alert-toast');
+            if (activeToast) activeToast.remove();
+
+            const toast = document.createElement('div');
+            toast.id = 'studio-alert-toast';
+            toast.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900/95 border border-blue-500/30 text-blue-300 px-5 py-3 rounded-xl text-xs font-bold shadow-2xl z-[10000] backdrop-blur flex items-center gap-2.5 transition-all duration-300 opacity-0 transform translate-y-2';
+            toast.innerHTML = `<i class="fa-solid fa-circle-info text-blue-400 animate-bounce"></i> <span>${message}</span>`;
+            document.body.appendChild(toast);
+
+            // Animate transition in
+            setTimeout(() => {
+                toast.classList.remove('opacity-0', 'translate-y-2');
+            }, 15);
+
+            // Automatically clean up toast
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 350);
+            }, 4500);
+        }
+
+        function captureSnapshot() {
+            if (activePlayerEngine === 'youtube' || activePlayerEngine === 'youtube_fallback') {
+                showStudioToast("Canvas screen capture is blocked on YouTube streams due to standard browser CORS security policies.");
+                return;
+            }
+
+            if (mainVideo.src === "" || isNaN(mainVideo.videoWidth)) return;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = mainVideo.videoWidth;
+            canvas.height = mainVideo.videoHeight;
+            
+            const ctx = canvas.getContext('2d');
+            ctx.filter = mainVideo.style.filter;
+            ctx.drawImage(mainVideo, 0, 0, canvas.width, canvas.height);
+            
+            try {
+                const dataUrl = canvas.toDataURL('image/jpeg');
+                addSnapshotToGallery(dataUrl);
+            } catch (err) {
+                console.error("CORS parameters prevented frame capture.", err);
+            }
+        }
+
+        function addSnapshotToGallery(imgUrl) {
+            const gallery = document.getElementById('snapshots-grid');
+            const emptyState = document.getElementById('snapshot-empty-state');
+            
+            if (emptyState) {
+                emptyState.classList.add('hidden');
+            }
+
+            const wrapper = document.createElement('div');
+            wrapper.className = "relative rounded-lg overflow-hidden border border-slate-800 bg-slate-950 aspect-video group shadow-md";
+
+            wrapper.innerHTML = `
+                <img src="${imgUrl}" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-slate-950/80 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                    <a href="${imgUrl}" download="snapshot-${Date.now()}.jpg" class="p-1.5 bg-blue-600 hover:bg-blue-500 rounded text-xs text-white" title="Download Image">
+                        <i class="fa-solid fa-download"></i>
+                    </a>
+                    <button class="p-1.5 bg-red-600 hover:bg-red-500 rounded text-xs text-white" onclick="this.parentNode.parentNode.remove()" title="Delete Snapshot">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            `;
+            gallery.insertBefore(wrapper, gallery.firstChild);
+        }
+
+        function setPointA() {
+            let cur = 0;
+            if (activePlayerEngine === 'youtube') {
+                if (ytPlayer && ytPlayer.getCurrentTime) cur = ytPlayer.getCurrentTime();
+            } else if (activePlayerEngine === 'youtube_fallback') {
+                showStudioToast("Point tagging not active on fallback YouTube frame.");
+                return;
+            } else {
+                cur = mainVideo.currentTime;
+            }
+            pointA = cur;
+            pointAVal.textContent = `${formatTime(pointA)}s`;
+            validateABLoopState();
+        }
+
+        function setPointB() {
+            let cur = 0;
+            if (activePlayerEngine === 'youtube') {
+                if (ytPlayer && ytPlayer.getCurrentTime) cur = ytPlayer.getCurrentTime();
+            } else if (activePlayerEngine === 'youtube_fallback') {
+                showStudioToast("Point tagging not active on fallback YouTube frame.");
+                return;
+            } else {
+                cur = mainVideo.currentTime;
+            }
+            pointB = cur;
+            pointBVal.textContent = `${formatTime(pointB)}s`;
+            validateABLoopState();
+        }
+
+        function validateABLoopState() {
+            if (pointA !== null && pointB !== null) {
+                if (pointA >= pointB) {
+                    const temp = pointA;
+                    pointA = pointB;
+                    pointB = temp;
+                    pointAVal.textContent = `${formatTime(pointA)}s`;
+                    pointBVal.textContent = `${formatTime(pointB)}s`;
+                }
+                abLoopEnable.checked = true;
+                abStatusText.textContent = "Active repeating loop";
+                abStatusText.classList.remove('text-slate-500');
+                abStatusText.classList.add('text-emerald-400');
+                
+                // Allow exporting only on local videos
+                if (activePlayerEngine === 'local') {
+                    document.getElementById('clip-exporter-btn').removeAttribute('disabled');
+                }
+            }
+        }
+
+        function clearABPoints() {
+            pointA = null;
+            pointB = null;
+            pointAVal.textContent = "Not Set";
+            pointBVal.textContent = "Not Set";
+            abLoopEnable.checked = false;
+            abStatusText.textContent = "Inactive";
+            abStatusText.classList.add('text-slate-500');
+            abStatusText.classList.remove('text-emerald-400');
+            document.getElementById('clip-exporter-btn').setAttribute('disabled', 'true');
+        }
+
+        function handleABLoopStatus() {
+            if (abLoopEnable.checked) {
+                validateABLoopState();
+            } else {
+                abStatusText.textContent = "Inactive";
+                abStatusText.classList.add('text-slate-500');
+                abStatusText.classList.remove('text-emerald-400');
+            }
+        }
+
+        // Local Client-Side Segment Video Clipper (Exporter)
+        function startExportClipSegment() {
+            if (activePlayerEngine === 'youtube' || activePlayerEngine === 'youtube_fallback') {
+                showStudioToast("Local clipping recorder is blocked on YouTube streams due to browser sandboxing restrictions.");
+                return;
+            }
+
+            if (pointA === null || pointB === null) {
+                showStudioToast("Please set Point A and Point B loop markers first.");
+                return;
+            }
+
+            if (isRecording) {
+                showStudioToast("An export is already running!");
+                return;
+            }
+
+            try {
+                isRecording = true;
+                const stream = mainVideo.captureStream ? mainVideo.captureStream() : mainVideo.mozCaptureStream();
+                
+                // Keep tracks alignment
+                recordedChunks = [];
+                const options = { mimeType: 'video/webm; codecs=vp9' };
+                mediaRecorder = new MediaRecorder(stream, options);
+
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data && event.data.size > 0) {
+                        recordedChunks.push(event.data);
+                    }
+                };
+
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(recordedChunks, { type: 'video/webm' });
+                    const url = URL.createObjectURL(blob);
+                    
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = `VividPlayer-Clip-${Date.now()}.webm`;
+                    document.body.appendChild(a);
+                    a.click();
+                    
+                    setTimeout(() => {
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                    }, 100);
+
+                    showStudioToast("Custom WebM Video Segment clip exported successfully!");
+                    isRecording = false;
+                    document.getElementById('clip-exporter-btn').innerHTML = '<i class="fa-solid fa-scissors"></i> Record & Export Segment';
+                    document.getElementById('clip-exporter-btn').classList.remove('bg-red-600', 'animate-pulse');
+                    document.getElementById('clip-exporter-btn').classList.add('bg-emerald-600');
+                };
+
+                // Move video time pointer directly to Point A segment start
+                mainVideo.currentTime = pointA;
+                mainVideo.play();
+
+                // Trigger MediaRecorder capture
+                mediaRecorder.start();
+                showStudioToast("Recording segment between loop markers... Please wait.");
+                
+                document.getElementById('clip-exporter-btn').innerHTML = '<i class="fa-solid fa-circle-notch animate-spin mr-1.5"></i> RECORDING...';
+                document.getElementById('clip-exporter-btn').classList.add('bg-red-600', 'animate-pulse');
+                document.getElementById('clip-exporter-btn').classList.remove('bg-emerald-600');
+
+                // Schedule automated record completion when pointer hits Point B
+                const clipLengthMs = (pointB - pointA) * 1000;
+                setTimeout(() => {
+                    if (mediaRecorder && mediaRecorder.state === 'recording') {
+                        mediaRecorder.stop();
+                        mainVideo.pause();
+                    }
+                }, clipLengthMs + 300); // Buffer safety margin
+
+            } catch (err) {
+                console.error("Browser canvas/video capture constraints prevented clipper stream.", err);
+                showStudioToast("Browser prevented direct stream recording permissions (CORS/Secure environment needed).");
+                isRecording = false;
+                document.getElementById('clip-exporter-btn').innerHTML = '<i class="fa-solid fa-scissors"></i> Record & Export Segment';
+            }
+        }
+
+        function captureCurrentTimeToAnnotation() {
+            let cur = 0;
+            if (activePlayerEngine === 'youtube') {
+                if (ytPlayer && ytPlayer.getCurrentTime) cur = ytPlayer.getCurrentTime();
+            } else if (activePlayerEngine === 'youtube_fallback') {
+                showStudioToast("Annotation tracking not active on fallback YouTube frame.");
+                return;
+            } else {
+                cur = mainVideo.currentTime;
+            }
+            document.getElementById('annotation-time').value = Math.floor(cur);
+        }
+
+        // Synced SRT / WebVTT file importing parser
+        function importSubtitleFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                parseSubtitleFile(text);
+            };
+            reader.readAsText(file);
+        }
+
+        function parseSubtitleFile(content) {
+            annotations = []; // Clear existing
+            
+            const lines = content.replace(/\r/g, '').split('\n');
+            let tempText = [];
+            let tempTime = null;
+
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                
+                if (line.includes('-->')) {
+                    const parts = line.split('-->');
+                    const startStr = parts[0].trim();
+                    tempTime = parseTimeToSeconds(startStr);
+                } else if (line === "") {
+                    if (tempTime !== null && tempText.length > 0) {
+                        annotations.push({
+                            id: Date.now() + Math.random(),
+                            text: tempText.join(' '),
+                            time: tempTime
+                        });
+                        tempText = [];
+                        tempTime = null;
+                    }
+                } else if (isNaN(line)) {
+                    tempText.push(line);
+                }
+            }
+
+            if (tempTime !== null && tempText.length > 0) {
+                annotations.push({
+                    id: Date.now() + Math.random(),
+                    text: tempText.join(' '),
+                    time: tempTime
+                });
+            }
+
+            annotations.sort((a, b) => a.time - b.time);
+            renderAnnotationsList();
+            showStudioToast("Subtitle file imported and synchronized successfully!");
+        }
+
+        function parseTimeToSeconds(timeStr) {
+            const parts = timeStr.replace(',', '.').split(':');
+            let secs = 0;
+            if (parts.length === 3) {
+                secs += parseFloat(parts[0]) * 3600; // HH
+                secs += parseFloat(parts[1]) * 60;   // MM
+                secs += parseFloat(parts[2]);        // SS.mmm
+            } else if (parts.length === 2) {
+                secs += parseFloat(parts[0]) * 60;   // MM
+                secs += parseFloat(parts[1]);        // SS.mmm
+            }
+            return secs;
+        }
+
+        // WebVTT formatted text exporter download generator
+        function exportSubtitlesAsVTT() {
+            if (annotations.length === 0) {
+                showStudioToast("No active subtitles to export. Create some annotations first!");
+                return;
+            }
+
+            let vttOutput = "WEBVTT\n\n";
+            annotations.forEach((note, index) => {
+                const startSec = note.time;
+                const endSec = note.time + 3.0; // 3 second default duration window
+                
+                vttOutput += `${index + 1}\n`;
+                vttOutput += `${formatVTTTime(startSec)} --> ${formatVTTTime(endSec)}\n`;
+                vttOutput += `${note.text}\n\n`;
+            });
+
+            const blob = new Blob([vttOutput], { type: 'text/vtt;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = `VividPlayer-Subtitles-${Date.now()}.vtt`;
+            document.body.appendChild(a);
+            a.click();
+            
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 100);
+
+            showStudioToast("Subtitle VTT file exported successfully!");
+        }
+
+        function formatVTTTime(secs) {
+            const h = Math.floor(secs / 3600);
+            const m = Math.floor((secs % 3600) / 60);
+            const s = Math.floor(secs % 60);
+            const ms = Math.round((secs % 1) * 1000);
+            
+            const pad = (num, size) => ('000' + num).slice(-size);
+            return `${pad(h, 2)}:${pad(m, 2)}:${pad(s, 2)}.${pad(ms, 3)}`;
+        }
+
+        function addNewAnnotation() {
+            const text = document.getElementById('annotation-text').value.trim();
+            const time = parseFloat(document.getElementById('annotation-time').value);
+
+            if (text === "" || isNaN(time)) return;
+
+            const note = {
+                id: Date.now(),
+                text: text,
+                time: time
+            };
+
+            annotations.push(note);
+            annotations.sort((a, b) => a.time - b.time);
+
+            document.getElementById('annotation-text').value = "";
+            renderAnnotationsList();
+        }
+
+        function renderAnnotationsList() {
+            const box = document.getElementById('annotation-list-box');
+            if (annotations.length === 0) {
+                box.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">No custom annotations created. Set one up to see it displayed!</p>`;
+                return;
+            }
+
+            box.innerHTML = "";
+            annotations.forEach(note => {
+                const element = document.createElement('div');
+                element.className = "flex items-center justify-between gap-2 p-2 mb-1.5 bg-slate-900 border border-slate-800 rounded-lg text-xs";
+                element.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <button onclick="seekToSeconds(${note.time})" class="px-1.5 py-0.5 bg-blue-900/40 text-blue-400 border border-blue-500/20 rounded font-mono font-bold" title="Jump to point">
+                            ${formatTime(note.time)}
+                        </button>
+                        <span class="text-slate-200 font-medium truncate max-w-[150px]">${note.text}</span>
+                    </div>
+                    <button onclick="removeAnnotation(${note.id})" class="text-red-400 hover:text-red-300">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                `;
+                box.appendChild(element);
+            });
+        }
+
+        function removeAnnotation(id) {
+            annotations = annotations.filter(note => note.id !== id);
+            renderAnnotationsList();
+        }
+
+        function seekToSeconds(sec) {
+            if (activePlayerEngine === 'youtube') {
+                if (ytPlayer && ytPlayer.seekTo) ytPlayer.seekTo(sec, true);
+            } else if (activePlayerEngine === 'youtube_fallback') {
+                showStudioToast("Controls managed natively inside fallback YouTube window.");
+            } else {
+                mainVideo.currentTime = sec;
+            }
+        }
+
+        function handleAnnotationsTrigger(currentTime) {
+            const overlay = document.getElementById('live-subtitle-overlay');
+            const activeNote = annotations.find(note => currentTime >= note.time && currentTime <= (note.time + 3));
+
+            if (activeNote) {
+                overlay.textContent = activeNote.text;
+                overlay.classList.remove('hidden');
+            } else {
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function updatePlaylistUI() {
+            const container = document.getElementById('playlist-container');
+            const countLabel = document.getElementById('playlist-count');
+            const emptyState = document.getElementById('playlist-empty-state');
+
+            if (countLabel) {
+                countLabel.textContent = videoList.length;
+            }
+
+            if (videoList.length === 0) {
+                if (emptyState) emptyState.classList.remove('hidden');
+                if (container) container.innerHTML = "";
+                return;
+            } else {
+                if (emptyState) emptyState.classList.add('hidden');
+            }
+
+            if (!container) return;
+            container.innerHTML = "";
+            videoList.forEach((item, idx) => {
+                const activeStyle = idx === currentVideoIndex ? 'border-blue-500 bg-blue-950/20' : 'border-slate-800 bg-slate-950/40 hover:bg-slate-900/50';
+                const pillIcon = item.isYouTube ? '<span class="text-[9px] font-bold bg-red-900/60 text-red-400 px-1.5 py-0.5 rounded border border-red-500/20">YouTube</span>' : '<span class="text-[9px] font-bold bg-indigo-900/60 text-indigo-400 px-1.5 py-0.5 rounded border border-indigo-500/20 font-sans">Local File</span>';
+                
+                const element = document.createElement('div');
+                element.className = `flex items-center justify-between gap-3 p-2.5 rounded-xl border transition cursor-pointer ${activeStyle}`;
+                element.setAttribute('onclick', `selectPlaylistItem(${idx})`);
+                element.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0 flex-grow">
+                        <div class="w-10 h-10 bg-slate-900 border border-slate-800 flex items-center justify-center rounded-lg text-blue-400 flex-shrink-0">
+                            <i class="fa-solid fa-play text-xs ${idx === currentVideoIndex ? 'animate-pulse text-indigo-400' : ''}"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-200 truncate pr-2">${item.name}</p>
+                            <div class="flex items-center gap-1.5 mt-0.5">
+                                ${pillIcon}
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="event.stopPropagation(); removePlaylistItem(${idx})" class="p-1 text-slate-500 hover:text-red-400 rounded transition flex-shrink-0" title="Delete from list">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                `;
+                container.appendChild(element);
+            });
+        }
+
+        function selectPlaylistItem(idx) {
+            currentVideoIndex = idx;
+            playVideoItem(idx);
+            updatePlaylistUI();
+        }
+
+        function removePlaylistItem(idx) {
+            if (!videoList[idx].isYouTube) {
+                URL.revokeObjectURL(videoList[idx].url);
+            }
+
+            videoList.splice(idx, 1);
+
+            if (videoList.length === 0) {
+                currentVideoIndex = -1;
+                mainVideo.src = "";
+                if (ytUpdaterInterval) {
+                    clearInterval(ytUpdaterInterval);
+                    ytUpdaterInterval = null;
+                }
+                youtubePlayerWrapper.classList.add('hidden');
+                mainVideo.classList.remove('hidden');
+                uploadOverlayCover.classList.remove('hidden');
+                currentVideoTitle.textContent = "No file uploaded";
+            } else if (idx === currentVideoIndex) {
+                currentVideoIndex = Math.max(0, currentVideoIndex - 1);
+                playVideoItem(currentVideoIndex);
+            } else if (idx < currentVideoIndex) {
+                currentVideoIndex--;
+            }
+
+            updatePlaylistUI();
+        }
+
+        function clearPlaylist() {
+            videoList.forEach(item => {
+                if (!item.isYouTube) URL.revokeObjectURL(item.url);
+            });
+            if (ytUpdaterInterval) {
+                clearInterval(ytUpdaterInterval);
+                ytUpdaterInterval = null;
+            }
+            videoList = [];
+            currentVideoIndex = -1;
+            mainVideo.src = "";
+            youtubePlayerWrapper.classList.add('hidden');
+            mainVideo.classList.remove('hidden');
+            uploadOverlayCover.classList.remove('hidden');
+            currentVideoTitle.textContent = "No file uploaded";
+            updatePlaylistUI();
+        }
+
+        function formatTime(seconds) {
+            if (isNaN(seconds)) return "0:00";
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+        }
+    </script>
+</body>
+</html>

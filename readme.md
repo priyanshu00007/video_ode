@@ -1,12 +1,12 @@
-# VividPlayer Pro: The Ultimate Video Media Hub
+# CineFlow Pro: The Ultimate Video Media Hub
 
-**VividPlayer Pro** is a high-performance, professional-grade video media hub designed as a single-file web application. It transforms your browser into a powerful, cinematic viewing studio. By combining the native capabilities of the HTML5 Video API with advanced Web Audio and Canvas manipulation, it delivers a feature-packed experience for power users, editors, and enthusiasts.
+**CineFlow Pro** is a high-performance, professional-grade video media hub designed as a single-file web application. It transforms your browser into a powerful, cinematic viewing studio. By combining the native capabilities of the HTML5 Video API with advanced Web Audio and Canvas manipulation, it delivers a feature-packed experience for power users, editors, and enthusiasts.
 
 ---
 
-## 🚀 The Vision: Why VividPlayer Pro?
+## 🚀 The Vision: Why CineFlow Pro?
 
-We set out to construct a professional, feature-packed **Video Media Hub** that removes the limitations of standard browser players. Whether you are conducting frame-by-frame analysis, boosting low-volume audio, or applying cinematic color grading, VividPlayer Pro handles it all locally within your browser—ensuring complete privacy and lightning-fast performance.
+We set out to construct a professional, feature-packed **Video Media Hub** that removes the limitations of standard browser players. Whether you are conducting frame-by-frame analysis, boosting low-volume audio, or applying cinematic color grading, CineFlow Pro handles it all locally within your browser—ensuring complete privacy and lightning-fast performance.
 
 ### 🌟 What Makes This Player Outstanding
 
@@ -68,4 +68,4 @@ We set out to construct a professional, feature-packed **Video Media Hub** that 
 
 ## 🛡 License & Privacy
 
-VividPlayer Pro operates entirely on the client side. Your media files are never uploaded to a server, processed in the cloud, or stored externally. Your data remains on your machine, ensuring total privacy.
+CineFlow Pro operates entirely on the client side. Your media files are never uploaded to a server, processed in the cloud, or stored externally. Your data remains on your machine, ensuring total privacy.

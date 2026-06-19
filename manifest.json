@@ -1,0 +1,25 @@
+{
+  "name": "CineFlow Pro - Ultimate Video Studio",
+  "short_name": "CineFlow",
+  "description": "Professional video player with temporal notes, MySQL tracking, and offline support",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "any",
+  "categories": ["entertainment", "video", "productivity"],
+  "icons": [
+    {
+      "src": "/icons/cineflow.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "related_applications": [],
+  "prefer_related_applications": false,
+  "scope": "/",
+  "lang": "en-US",
+  "dir": "ltr"
+}

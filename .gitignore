@@ -1,0 +1,68 @@
+
+# Node modules
+node_modules/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Runtime data
+.pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage and test output
+coverage/
+.nyc_output/
+
+# Build output
+dist/
+build/
+out/
+
+# Dependency directories
+bower_components/
+jspm_packages/
+
+# Optional npm cache
+.npm
+
+# Lockfiles (optional)
+# package-lock.json
+# yarn.lock
+
+# dotenv environment variables
+.env
+.env.local
+.env.*.local
+.env.test
+
+# VS Code
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Misc
+*.tgz
+npm-debug.log*
+.pnp.cjs
+.pnp.js
+
+# Generated player scripts
+*-player-script.js
+
+# Uploaded/downloaded media
+uploads/
+downloads/
+
+# Generated thumbnails
+thumbnails/
+
+# Sanity tools
+tools/
